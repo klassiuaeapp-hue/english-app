@@ -133,6 +133,7 @@ textarea{min-height:130px;direction:ltr;text-align:left}
 .ava::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid var(--c,#0b5563);opacity:0}
 .ava.speak::after{animation:ring 1.2s infinite}.ava.listen{transform:scale(.94)}.ava.think{opacity:.7}
 @keyframes ring{0%{opacity:.8;transform:scale(.95)}100%{opacity:0;transform:scale(1.25)}}
+.ctimer{font:800 22px Manrope;margin:10px 0 0;direction:ltr}.ctimer.done{color:var(--ok)}
 .cstate{font-weight:700;margin:12px 0 4px;min-height:1.6em}
 .live{min-height:1.6em;color:var(--mut);text-align:center;margin:0 0 12px}
 .micBig{width:84px;height:84px;border-radius:50%;font-size:34px;padding:0;background:var(--acc);box-shadow:0 5px 0 #c9472b}
@@ -231,6 +232,7 @@ header .wrap{position:relative}
 <div class="ava" id="ava"><span id="avaI"></span></div>
 <h2 id="whoName" style="margin:10px 0 0"></h2>
 <p class="mut" id="whoRole" style="margin:0"></p>
+<p id="cTimer" class="ctimer hide"></p>
 <p id="cState" class="cstate">اضغط «ابدأ المكالمة»</p>
 <p id="live" class="en live"></p>
 <div class="row" style="justify-content:center;gap:14px">
@@ -475,15 +477,17 @@ function mkSample(){let k="";try{k=localStorage.getItem(AK)||""}catch(e){}if(!k)
 let sample=mkSample(),dict=null;
 const tts=null;
 let micT=null;
-(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null,stopRes=null;
- dict={start:()=>new Promise((res,rej)=>{try{if(rec){try{rec.abort()}catch(e){}}rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;
-  let started=false;
-  rec.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t&&micT)micT.final(t)}else p+=r[0].transcript}if(micT)micT.partial(p.trim())};
-  rec.onstart=()=>{started=true;if(micT)micT.state("listening");res()};
-  rec.onerror=e=>{if(!started){const x=new Error(e.error);x.code=(e.error==="not-allowed"||e.error==="service-not-allowed")?"not_granted":e.error;rej(x)}};
-  rec.onend=()=>{rec=null;if(started&&micT)micT.state("idle");if(stopRes){stopRes();stopRes=null}};
-  rec.start()}catch(e){rej(e)}}),
-  stop:()=>new Promise(res=>{if(!rec)return res();stopRes=res;try{rec.stop()}catch(e){res()}})}})();
+(function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null,stopRes=null,want=false,lastF="",tries=0;
+ function open(res,rej,again){rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;lastF="";
+  let started=again;
+  rec.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){let t=r[0].transcript.trim();const lf=lastF.toLowerCase();if(lf&&t.toLowerCase().startsWith(lf))t=t.slice(lf.length).trim();if(r[0].transcript.trim())lastF=r[0].transcript.trim();if(t&&micT)micT.final(t)}else p+=r[0].transcript}if(micT)micT.partial(p.trim())};
+  rec.onstart=()=>{tries=0;if(!again){started=true;if(micT)micT.state("listening");res()}};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")want=false;if(!started){const x=new Error(e.error);x.code=(e.error==="not-allowed"||e.error==="service-not-allowed")?"not_granted":e.error;rej(x)}};
+  rec.onend=()=>{rec=null;if(want&&started&&tries<20){tries++;setTimeout(()=>{if(!want){if(micT)micT.state("idle");return}try{open(()=>{},()=>{},true)}catch(e){want=false;if(micT)micT.state("idle")}},150);return}
+   want=false;if(started&&micT)micT.state("idle");if(stopRes){stopRes();stopRes=null}};
+  rec.start()}
+ dict={start:()=>new Promise((res,rej)=>{try{if(rec){want=false;try{rec.abort()}catch(e){}}want=true;tries=0;open(res,rej,false)}catch(e){want=false;rej(e)}}),
+  stop:()=>new Promise(res=>{want=false;if(!rec){if(micT)micT.state("idle");return res()}stopRes=res;try{rec.stop()}catch(e){res()}})}})();
 
 /* speech out */
 async function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -778,7 +782,7 @@ async function aiTurn(){if(!sample){cstate("المكالمة تحتاج مفتا
  try{const r=await sample.json(`You are on a VOICE call, speaking English with a learner. You are ${p.p}
 Conversation topic: ${t[2]}.
 The learner is an adult Arabic speaker with a good level who wants to sound professional and fluent; he hopes to teach Islamic Education in English. His words come from speech-to-text, so ignore punctuation and capital letters, and if a word looks misheard, guess what he meant.
-Speak like a real person on a phone call: natural, warm, short (1-3 sentences, under 45 words), contractions, no lists, no emojis, no stage directions. React to what he said, share a little about yourself sometimes, and usually end with one question. Never correct him inside your spoken reply; corrections go in separate fields.
+Speak like a real person on a phone call: natural, warm, short (1-3 sentences, under 45 words), contractions, no lists, no emojis, no stage directions. React to what he said, share a little about yourself sometimes, and usually end with one question. This practice call must last at least 5 minutes (${Math.floor(callSecs()/60)} min so far). Never wrap up, say goodbye or end the call; when a topic runs dry, move naturally to a related new question or a short story about yourself. Never correct him inside your spoken reply; corrections go in separate fields.
 Transcript so far:
 ${tr||"(the call just connected: greet him by name, Hussein, introduce yourself in one line and ask your first question)"}
 Return ONLY JSON: {"reply": what you say next, "fixed": if his LAST line had grammar or word-choice mistakes or sounded unnatural, the corrected natural version, otherwise "", "note_ar": if fixed is not empty, a very short explanation in Arabic quoting the English words, otherwise "", "ok_ar": if his last line was good, a 2-4 word Arabic praise, otherwise ""}`,{modelTier:"quick",cache:false});
@@ -786,7 +790,7 @@ Return ONLY JSON: {"reply": what you say next, "fixed": if his LAST line had gra
   CL.push({r:"ai",t:r.reply||""});drawLog();busy=false;$("talkBtn").disabled=false;await speakAs(r.reply);
  }catch(e){busy=false;$("talkBtn").disabled=false;cstate(aiErr(e,"انقطع الاتصال، حاول مرة أخرى"),"")}}
 function userSays(t){t=t.trim();if(!t||busy)return;CL.push({r:"me",t});drawLog();S.chats=(S.chats||0)+1;addXP(8+Math.min(12,t.split(/\s+/).length));aiTurn()}
-$("callGo").onclick=()=>{CL=[];inCall=true;$("cSum").className="fb";["talkBtn","callEnd"].forEach(x=>$(x).classList.remove("hide"));$("callGo").classList.add("hide");if(!dict){$("talkBtn").classList.add("hide");$("callHelp").textContent="الميكروفون غير متاح في هذا المتصفح (يعمل في Chrome و Edge و Safari). اكتب ردك في الأسفل، وسيرد عليك بصوت مسموع."}
+$("callGo").onclick=()=>{CL=[];inCall=true;$("cSum").className="fb";startTimer();["talkBtn","callEnd"].forEach(x=>$(x).classList.remove("hide"));$("callGo").classList.add("hide");if(!dict){$("talkBtn").classList.add("hide");$("callHelp").textContent="الميكروفون غير متاح في هذا المتصفح (يعمل في Chrome و Edge و Safari). اكتب ردك في الأسفل، وسيرد عليك بصوت مسموع."}
  $("who").disabled=$("topic").disabled=true;tone(true);aiTurn()};
 $("talkBtn").onclick=()=>{if(!dict||busy)return;
  if(micOn){dict.stop().catch(()=>{});return}
@@ -798,7 +802,15 @@ $("talkBtn").onclick=()=>{if(!dict||busy)return;
  dict.start().catch(e=>{cstate(e&&e.code==="not_granted"?"اسمح بالميكروفون، أو اكتب ردك في الأسفل":"تعذّر تشغيل الميكروفون","")})};
 $("cTxtGo").onclick=()=>{if(!inCall){$("callGo").click();return}userSays($("cTxt").value);$("cTxt").value=""};
 $("cTxt").onkeydown=e=>{if(e.key==="Enter")$("cTxtGo").click()};
-$("callEnd").onclick=async()=>{inCall=false;try{speechSynthesis.cancel()}catch(e){}if(micOn)dict.stop().catch(()=>{});
+const CALLMIN=300;let cT0=0,cIv=null,endArm=0,got5=false;
+const mmss=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
+function callSecs(){return cT0?Math.floor((Date.now()-cT0)/1000):0}
+function startTimer(){cT0=Date.now();got5=false;endArm=0;$("cTimer").classList.remove("hide","done");clearInterval(cIv);
+ cIv=setInterval(()=>{const x=callSecs();$("cTimer").textContent="⏱ "+mmss(x)+(x<CALLMIN?" / 05:00":" ✓");
+  if(x>=CALLMIN&&!got5){got5=true;$("cTimer").classList.add("done");toast("🎉 أكملت 5 دقائق مع "+P().ar+"! كمّل لو تحب");addXP(40);confetti()}},1000)}
+$("callEnd").onclick=async()=>{const left=CALLMIN-callSecs();
+ if(inCall&&left>0&&Date.now()-endArm>5000){endArm=Date.now();cstate("باقي "+mmss(left)+" على الـ 5 دقائق. كمّل! أو اضغط ✕ مرة ثانية للإنهاء","");return}
+ clearInterval(cIv);inCall=false;try{speechSynthesis.cancel()}catch(e){}if(micOn)dict.stop().catch(()=>{});
  ["talkBtn","callEnd"].forEach(x=>$(x).classList.add("hide"));$("callGo").classList.remove("hide");$("callGo").textContent="📞 مكالمة جديدة";$("who").disabled=$("topic").disabled=false;cstate("انتهت المكالمة","");
  const mine=CL.filter(m=>m.r==="me");if(mine.length<2||!sample)return;const f=$("cSum");f.className="fb on";f.textContent="جارٍ تجهيز ملخّص مكالمتك...";
  try{const r=await sample.json(`Here is a voice-call practice transcript between an English coach character and an Arabic-speaking learner (speech-to-text, ignore punctuation).
@@ -831,7 +843,9 @@ function fillStories(){$("story").innerHTML=SL.map((s,i)=>`<option value="${i}">
 function loadStory(i){const s=SL[i];$("stTitle").textContent=s.t;RW=toks(s.x);RK=RW.map(rk);RS=RW.map(()=>"");rHeard="";
  $("stText").innerHTML=RW.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join(" ");$("rFb").className="fb";$("rLive").textContent="";$("rState").textContent="اضغط 🎤 وابدأ القراءة";paint(0)}
 function align(text){const H=toks(text).map(rk).filter(h=>h&&!/^(um+|uh+|ah+|er+|hmm+)$/.test(h));const st=RW.map(()=>"");let p=0,miss=0;
- for(const h of H){if(p>=RW.length)break;let f=-1;for(let j=p;j<Math.min(RW.length,p+4);j++)if(same(RK[j],h)){f=j;break}
+ for(let k=0;k<H.length;k++){const h=H[k];if(p>=RW.length)break;let f=-1;
+  for(let j=p;j<Math.min(RW.length,p+4);j++)if(same(RK[j],h)){f=j;break}
+  if(f<0)for(let j=p+4;j<Math.min(RW.length-1,p+25);j++)if(same(RK[j],h)&&(k+1>=H.length||same(RK[j+1],H[k+1]))){f=j;break}
   if(f>=0){for(let j=p;j<f;j++)st[j]="r";st[f]="g";p=f+1;miss=0}else{miss++;if(miss>=2){st[p]="r";p++;miss=0}}}
  return{st,p}}
 function paint(p){$("stText").querySelectorAll("span").forEach((s,i)=>{s.className=(RS[i]||"")+(i===p&&rOn?" cur":"")})}

@@ -1097,7 +1097,7 @@ function wordTest(word){word=String(word).replace(/[^A-Za-z0-9'’-]/g,"");if(!w
  $("wtS").onclick=()=>say(word);
  $("wtM").onclick=()=>{const R=$("wtR");if(!dict){R.textContent="الميكروفون مش متاح في المتصفح ده.";return}
   if($("wtM").textContent.includes("⏹")){dict.stop().catch(()=>{});return}
-  try{speechSynthesis.cancel()}catch(e){}
+  try{stopAll(1)}catch(e){}
   let got="",info=null,live="",done=false;R.textContent="🎙 قول الكلمة مرة واحدة بوضوح...";
   const judge=()=>{if(done)return;done=true;const heard=(got||live).trim();
    if(!heard){R.textContent="ما سمعتش حاجة. اضغط 🎤 وقول الكلمة.";return}

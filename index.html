@@ -218,6 +218,7 @@ details summary{cursor:pointer;margin:6px 0}
 <a href="#bank" data-v="bank">📚 بنك الكلمات</a>
 <a href="#speak" data-v="speak">تحدّث واكتب</a>
 <a href="#hw" data-v="hw">✍️ صحّح كتابتي</a>
+<a href="#tr" data-v="tr">🔁 ترجم وصحّح</a>
 <a href="#listen" data-v="listen">استمع واقرأ</a>
 <a href="#talk" data-v="talk">محادثة ومقابلة</a>
 <a href="#cards" data-v="cards">المفردات</a>
@@ -246,7 +247,8 @@ details summary{cursor:pointer;margin:6px 0}
 <button class="tile" data-go="talk" data-m="story"><b>📖 مغامرة لندن</b><span>قصة تعيشها وتتكلم فيها</span></button>
 <button class="tile" data-go="talk" data-m="interview"><b>🎯 مقابلة الحلم</b><span>تدرّب على مقابلة المعلّم</span></button>
 <button class="tile" data-go="speak"><b>🎙 تحدَّ نفسك</b><span>جاوب سؤالًا واحصل على درجة</span></button>
-<button class="tile" data-go="listen"><b>🎧 أذن ذهبية</b><span>استمع واكتب ما تسمع</span></button>
+<button class="tile" data-go="tr"><b>🔁 ترجم وصحّح</b><span>جملة بالعربي تترجمها إنجليزي، والعكس</span></button>
+<button class="tile" data-go="listen"><b>🎧 أذن ذهبية</b><span>اسمع وجاوب أسئلة الفهم</span></button>
 <button class="tile" data-go="today"><b>🗓 خطة اليوم <span id="tDay"></span></b><span id="tTitle"></span></button>
 <button class="tile" data-go="bank"><b>📚 بنك الكلمات</b><span>كل الكلمات بالموضوع والمستوى</span></button>
 </div>
@@ -417,6 +419,22 @@ details summary{cursor:pointer;margin:6px 0}
 </div>
 </section>
 
+<section id="v-tr">
+<h2>🔁 ترجم وصحّح</h2>
+<p class="mut">هتاخد جملة، تترجمها، وأنا أصحّحلك: الغلط فين وليه، وإزاي يقولها أهل اللغة. الجمل اللي تغلط فيها بترجعلك تاني للمراجعة.</p>
+<div class="row" style="gap:8px"><button id="trAE" class="acc">عربي ← إنجليزي</button><button id="trEA" class="ghost">إنجليزي ← عربي</button></div>
+<div class="row" style="gap:8px;margin-top:8px"><select id="trLv" aria-label="المستوى" style="flex:1"><option value="all">كل المستويات</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option></select><select id="trTp" aria-label="الموضوع" style="flex:1"><option value="all">كل المواضيع</option><option value="interview">مقابلات</option><option value="work">شغل ومكتب</option><option value="teach">تدريس</option><option value="daily">حياة يومية</option></select></div>
+<div class="lesson" style="margin-top:12px">
+<div class="row" style="justify-content:space-between"><span class="tag" id="trTag"></span></div>
+<p class="mut" id="trAsk" style="margin:12px 0 0"></p>
+<p id="trSrc" style="font-size:22px;font-weight:700;margin:6px 0 12px"></p>
+<textarea id="trIn" placeholder="..."></textarea>
+<div class="row" style="margin-top:10px"><button id="trMic" class="ghost hide">🎤 تحدّث</button><button id="trChk" class="acc">صحّح لي</button><button id="trHint" class="ghost">💡 تلميح</button><button id="trSkip" class="ghost">جملة تانية</button><button id="trAI" class="ghost">✨ جمل جديدة بموضوع اليوم</button></div>
+<div id="trRes" style="margin-top:12px"></div>
+</div>
+<div class="lesson" style="margin-top:16px"><h3 style="margin-top:0">📒 سجلّك في الترجمة</h3><p id="trStats" class="mut"></p><div id="trHist"></div></div>
+</section>
+
 <section id="v-listen">
 <h2>الاستماع والقراءة</h2>
 <div class="lesson">
@@ -428,9 +446,10 @@ details summary{cursor:pointer;margin:6px 0}
 <div id="dRes" class="en" style="margin-top:10px;font-size:18px"></div>
 </div>
 <div class="lesson" style="margin-top:16px">
-<h3 style="margin-top:0">نص اليوم: استمع أو اقرأ ثم أجب</h3>
-<p class="mut" style="margin-top:0">نص جديد عن موضوع يومك. للاستماع: لا تُظهر النص حتى تجيب. للقراءة: أظهره واقرأ بسرعة.</p>
-<div class="row"><button id="lNew">نص جديد</button><button id="lPlay" class="ghost">🔊 استمع</button><button id="lShow" class="ghost">أظهر النص</button></div>
+<h3 style="margin-top:0">🎧 اختبار فهم الاستماع</h3>
+<p class="mut" style="margin-top:0">اقرأ الأسئلة الأول، بعدين اسمع النص وجاوب من غير ما تفتحه. بعد كل إجابة هتشوف ليه هي الصح والجملة اللي فيها الدليل. لو جاوبت كله صح من السمع بس تاخد بونص 🏆</p>
+<div class="row"><button id="lNew">نص جديد</button><button id="lPlay" class="ghost">🔊 استمع</button><button id="lSlow" class="ghost">🐢 أبطأ</button><button id="lLine" class="ghost">🔁 جملة جملة</button><button id="lShow" class="ghost">أظهر النص</button></div>
+<p id="lInfo" class="mut" style="margin:8px 0 0"></p>
 <h3 id="lTitle" class="en"></h3>
 <div id="lText" class="en hide" style="font-size:17px"></div>
 <div id="lWords" style="margin-top:8px"></div>
@@ -788,24 +807,92 @@ $("dChk").onclick=()=>{const t=dS.split(/\s+/),u=$("dIn").value.split(/\s+/).map
 $("dIn").onkeydown=e=>{if(e.key==="Enter")$("dChk").click()};
 
 /* listening/reading passage */
+const TRB=[
+["A2","daily","أنا أعمل معلّمًا منذ خمس سنوات.","I have been working as a teacher for five years.","have been working ... for"],
+["A2","daily","هل يمكنك أن تتحدث ببطء من فضلك؟","Could you speak more slowly, please?","Could you ... more slowly"],
+["A2","daily","استيقظت مبكرًا اليوم لأنني كنت متحمسًا.","I woke up early today because I was excited.","woke up / excited"],
+["A2","work","سأرسل لك البريد الإلكتروني بعد الظهر.","I will send you the email this afternoon.","this afternoon"],
+["A2","work","آسف على التأخير، كان الطريق مزدحمًا.","Sorry for being late; the traffic was heavy.","Sorry for being late / heavy traffic"],
+["A2","teach","افتحوا كتبكم على صفحة عشرين.","Open your books to page twenty.","Open ... to page"],
+["A2","teach","من يستطيع أن يجيب عن هذا السؤال؟","Who can answer this question?","Who can ..."],
+["A2","interview","اسمي حسين وأنا من الإمارات.","My name is Hussein, and I am from the UAE.","the UAE"],
+["B1","interview","أحب العمل مع الأطفال لأنهم يتعلمون بسرعة.","I enjoy working with children because they learn quickly.","enjoy + -ing"],
+["B1","interview","نقطة قوتي هي أنني منظّم جدًا.","My greatest strength is that I am very organised.","strength / organised"],
+["B1","interview","أبحث عن فرصة أطوّر فيها مهاراتي.","I am looking for an opportunity to develop my skills.","an opportunity to develop"],
+["B1","interview","لماذا تريد أن تعمل في مدرستنا؟","Why do you want to work at our school?","work at"],
+["B1","interview","أنا مستعد للبدء من الشهر القادم.","I am ready to start next month.","next month (بدون from)"],
+["B1","work","هل يمكننا تأجيل الاجتماع إلى الخميس؟","Can we postpone the meeting until Thursday?","postpone ... until / put off"],
+["B1","work","أنا لا أتفق معك تمامًا في هذه النقطة.","I don't completely agree with you on this point.","agree with you on"],
+["B1","work","شكرًا لك على مساعدتي في هذا المشروع.","Thank you for helping me with this project.","Thank you for + -ing / help with"],
+["B1","work","سأتصل بك فور وصولي.","I will call you as soon as I arrive.","as soon as + present"],
+["B1","work","لم أفهم ما قصدته، هل يمكنك التوضيح؟","I didn't understand what you meant. Could you clarify?","what you meant / clarify"],
+["B1","teach","اعملوا في مجموعات من أربعة طلاب.","Work in groups of four.","in groups of"],
+["B1","teach","الصيام هو الامتناع عن الطعام والشراب من الفجر إلى المغرب.","Fasting means not eating or drinking from dawn until sunset.","from dawn until sunset"],
+["B1","teach","الصلاة هي الركن الثاني من أركان الإسلام.","Prayer is the second pillar of Islam.","pillar"],
+["B1","teach","أحسنت! هذه إجابة ممتازة.","Well done! That's an excellent answer.","Well done"],
+["B1","daily","لو كان عندي وقت أكثر لتعلمت لغة جديدة.","If I had more time, I would learn a new language.","If + past, would"],
+["B1","daily","تعودت على الطقس الحار.","I've got used to the hot weather.","get used to + noun"],
+["B2","interview","في وظيفتي السابقة كنت مسؤولًا عن تخطيط المناهج.","In my previous job, I was responsible for curriculum planning.","responsible for"],
+["B2","interview","أعتقد أن أهم صفة في المعلم هي الصبر.","I believe the most important quality in a teacher is patience.","quality / patience"],
+["B2","interview","واجهت تحديًا كبيرًا عندما انتقلت إلى بلد جديد.","I faced a big challenge when I moved to a new country.","faced a challenge"],
+["B2","interview","أنا أتعامل مع الضغط بتنظيم وقتي جيدًا.","I deal with pressure by managing my time well.","deal with ... by + -ing"],
+["B2","interview","أين ترى نفسك بعد خمس سنوات؟","Where do you see yourself in five years?","in five years"],
+["B2","work","كان من المفترض أن ننهي التقرير أمس.","We were supposed to finish the report yesterday.","were supposed to"],
+["B2","work","سأتابع الموضوع وأعود إليك.","I'll look into it and get back to you.","look into / get back to"],
+["B2","work","أقدّر ملاحظاتك، وسآخذها بعين الاعتبار.","I appreciate your feedback, and I'll take it into account.","take into account"],
+["B2","work","يجب أن نتأكد أن كل الطلاب يستفيدون من البرنامج.","We need to make sure that all students benefit from the programme.","make sure / benefit from"],
+["B2","teach","ابنك مؤدب جدًا، لكنه يحتاج إلى التركيز أكثر في الحصة.","Your son is very polite, but he needs to focus more in class.","focus more"],
+["B2","teach","الزكاة تعلّمنا أن نشارك ما نملك مع المحتاجين.","Zakat teaches us to share what we have with people in need.","people in need"],
+["B2","teach","أريد أن يفهم الطلاب المعنى، لا أن يحفظوه فقط.","I want students to understand the meaning, not just memorise it.","want someone to / not just"],
+["B2","teach","سنبدأ الحصة بمراجعة سريعة لما تعلمناه الأسبوع الماضي.","We'll start the lesson with a quick review of what we learned last week.","start with a quick review"],
+["B2","daily","لم أكن أتوقع أن تكون اللغة الإنجليزية ممتعة إلى هذا الحد.","I didn't expect English to be this enjoyable.","expect ... to be / this enjoyable"],
+["B2","daily","كان عليّ أن أذاكر أكثر قبل الامتحان.","I should have studied more before the exam.","should have + V3"],
+["C1","interview","ما يميّزني هو قدرتي على تبسيط المفاهيم المعقدة.","What sets me apart is my ability to simplify complex concepts.","What sets me apart"],
+["C1","interview","لو لم أصبح معلمًا، لكنت عملت في مجال الترجمة.","If I hadn't become a teacher, I would have worked in translation.","third conditional"],
+["C1","work","بغض النظر عن النتيجة، فقد تعلمنا الكثير من التجربة.","Regardless of the outcome, we learned a great deal from the experience.","Regardless of"],
+["C1","work","نادرًا ما رأيت فريقًا متعاونًا بهذا الشكل.","Rarely have I seen such a cooperative team.","Rarely have I (inversion)"],
+["C1","teach","يجب أن نوازن بين الحزم والرحمة في إدارة الفصل.","We need to strike a balance between firmness and compassion in classroom management.","strike a balance"],
+["C1","teach","القيم التي نغرسها في الطلاب أهم من الدرجات.","The values we instil in students matter more than grades.","instil / matter more"],
+["C1","daily","كلما مارست أكثر، أصبحت أكثر طلاقة.","The more you practise, the more fluent you become.","The more ..., the more ..."]];
+const TRT={daily:"حياة يومية",work:"شغل ومكتب",teach:"تدريس",interview:"مقابلات"};
+const LB=[
+{title:"A New Teacher's First Week",text:"Ahmed started his new job as an Islamic Education teacher at an international school last Sunday. On his first day, he met the principal and his new colleagues, who were very welcoming. He was a little nervous because all of his lessons are taught in English. However, he had prepared carefully. He wrote a clear lesson plan for every class and practised explaining key terms, such as prayer, fasting and charity, in simple English. By Wednesday, he felt much more confident. His students enjoyed the stories he told from the Seerah, and several parents sent emails to thank him. At the end of the week, the principal gave him some positive feedback and one suggestion: to use more group activities. Ahmed decided to try this the following week.",questions:[{q:"Why was Ahmed nervous?",options:["He didn't like his colleagues","His lessons are in English","He was late","He had no lesson plan"],a:1,why:"قال إنه كان متوتر عشان كل حصصه بالإنجليزي.",ev:"all of his lessons are taught in English"},{q:"When did he start to feel more confident?",options:["On Sunday","By Wednesday","At the end of the month","After the principal's visit"],a:1,why:"By Wednesday يعني بحلول يوم الأربعاء.",ev:"By Wednesday, he felt much more confident"},{q:"What did the students enjoy?",options:["Group games","Stories from the Seerah","Homework","Tests"],a:1,why:"الطلاب استمتعوا بقصص السيرة.",ev:"His students enjoyed the stories he told from the Seerah"},{q:"What did the principal suggest?",options:["More homework","Shorter lessons","More group activities","More emails to parents"],a:2,why:"الاقتراح الوحيد كان استخدام أنشطة جماعية أكتر.",ev:"to use more group activities"}],words:[{en:"welcoming",ar:"مرحِّب"},{en:"confident",ar:"واثق"},{en:"suggestion",ar:"اقتراح"}]},
+{title:"The Job Interview",text:"Sara had an interview for a teaching position at nine o'clock, so she left home at eight to avoid the traffic. When she arrived, the receptionist asked her to wait for ten minutes. The interview panel had three people: the principal, the head of department and a parent representative. They asked her why she wanted the job, how she dealt with difficult students and how she used technology in class. Sara gave clear examples from her previous school. At the end, she asked them two questions about training opportunities and class sizes. The principal smiled and said that they would contact her by Friday. On Thursday afternoon, Sara received an email offering her the job.",questions:[{q:"Why did Sara leave home early?",options:["She wanted breakfast","To avoid the traffic","The receptionist called her","She forgot the time"],a:1,why:"خرجت بدري عشان تتفادى الزحمة.",ev:"to avoid the traffic"},{q:"How many people were on the interview panel?",options:["Two","Three","Four","Five"],a:1,why:"كانوا 3: المدير ورئيس القسم وممثل أولياء الأمور.",ev:"The interview panel had three people"},{q:"What did Sara ask about?",options:["Salary and holidays","Training and class sizes","Uniform and parking","Exams and homework"],a:1,why:"سألت عن فرص التدريب وعدد الطلاب في الفصل.",ev:"training opportunities and class sizes"},{q:"When did she get the job offer?",options:["On Friday morning","On Thursday afternoon","During the interview","The next week"],a:1,why:"وصلها الإيميل يوم الخميس العصر، قبل الموعد اللي قالوه.",ev:"On Thursday afternoon, Sara received an email"}],words:[{en:"panel",ar:"لجنة"},{en:"avoid",ar:"يتفادى"},{en:"previous",ar:"سابق"}]},
+{title:"A Message from the Principal",text:"Dear staff, I would like to remind you that next Tuesday is our Parents' Evening. It will start at four o'clock and finish at seven. Each teacher will have a table in the main hall, and every meeting should last no longer than ten minutes. Please prepare a short report for each student, including one strength and one area for improvement. If a parent needs more time, please book a separate meeting for the following week. Light refreshments will be served in the staff room from three thirty. Finally, please remember that this is a chance to build good relationships with families, so try to start every conversation with something positive. Thank you for your hard work.",questions:[{q:"How long should each meeting be?",options:["Five minutes","No more than ten minutes","Half an hour","One hour"],a:1,why:"no longer than ten minutes = مش أكتر من 10 دقايق.",ev:"no longer than ten minutes"},{q:"What should the report include?",options:["Only the exam marks","One strength and one area for improvement","The student's attendance","A list of homework"],a:1,why:"التقرير فيه نقطة قوة ونقطة محتاجة تحسين.",ev:"one strength and one area for improvement"},{q:"What should a teacher do if a parent needs more time?",options:["Continue the meeting","Ask the principal","Book another meeting next week","Send an email"],a:2,why:"يحجز اجتماع منفصل الأسبوع اللي بعده.",ev:"book a separate meeting for the following week"},{q:"How should teachers start each conversation?",options:["With the problems","With the marks","With something positive","With a question"],a:2,why:"المدير طلب البداية بحاجة إيجابية.",ev:"start every conversation with something positive"}],words:[{en:"remind",ar:"يذكّر"},{en:"refreshments",ar:"مشروبات وخفايف"},{en:"improvement",ar:"تحسين"}]},
+{title:"Explaining Ramadan to a Class",text:"Ms Amal teaches a class of eight-year-olds from many different countries. Before Ramadan, she wanted all her students to understand what it means. She started by showing a picture of the moon and asked the children what they noticed. Then she explained that Muslims fast from dawn until sunset, which means no food or drink during the day. One boy asked if children also have to fast. Ms Amal explained that young children do not have to, but some like to try for a few hours. She also talked about kindness and giving to people in need, because Ramadan is not only about food. At the end, the class made a big poster called 'Ways to Be Kind', and every student added one idea.",questions:[{q:"How did Ms Amal start the lesson?",options:["With a video","With a picture of the moon","With a story","With a quiz"],a:1,why:"بدأت بصورة القمر وسألتهم لاحظوا إيه.",ev:"showing a picture of the moon"},{q:"What did the boy ask?",options:["Why Muslims pray","If children have to fast","When Eid is","What sunset means"],a:1,why:"سأل هل الأطفال لازم يصوموا.",ev:"if children also have to fast"},{q:"According to the text, Ramadan is also about…",options:["Sleeping late","Kindness and giving","Travelling","Shopping"],a:1,why:"المعلمة قالت إن رمضان مش أكل بس، ده رحمة وعطاء.",ev:"kindness and giving to people in need"},{q:"What did the class make at the end?",options:["A cake","A poster","A video","A letter"],a:1,why:"عملوا بوستر كبير اسمه Ways to Be Kind.",ev:"made a big poster"}],words:[{en:"dawn",ar:"الفجر"},{en:"sunset",ar:"المغرب / غروب الشمس"},{en:"in need",ar:"محتاج"}]},
+{title:"Working from a Café",text:"Omar is a freelance translator. Last year he worked from home, but he often felt lonely and found it hard to concentrate. So this year he decided to work from a small café near his flat three mornings a week. He says the background noise actually helps him focus, and he has met other freelancers there. However, there are some disadvantages. The Wi-Fi is sometimes slow, and he spends more money on coffee than he expected. To solve the first problem, he now downloads the files he needs before he leaves home. He still works at home in the afternoons, when he needs complete silence for phone calls with clients.",questions:[{q:"Why did Omar stop working only from home?",options:["His flat was too small","He felt lonely and couldn't concentrate","His internet stopped","His clients asked him"],a:1,why:"كان حاسس بالوحدة وصعب يركّز.",ev:"he often felt lonely and found it hard to concentrate"},{q:"How often does he work at the café?",options:["Every day","Three mornings a week","At weekends","Once a month"],a:1,why:"تلات أيام الصبح في الأسبوع.",ev:"three mornings a week"},{q:"How does he deal with the slow Wi-Fi?",options:["He changes café","He downloads files before leaving home","He uses his phone","He complains to the owner"],a:1,why:"بينزّل الملفات من البيت قبل ما ينزل.",ev:"downloads the files he needs before he leaves home"},{q:"Why does he work at home in the afternoons?",options:["The café closes","He needs silence for calls","He is tired","It is cheaper"],a:1,why:"محتاج هدوء تام لمكالمات العملاء.",ev:"he needs complete silence for phone calls"}],words:[{en:"freelance",ar:"عمل حر"},{en:"concentrate",ar:"يركّز"},{en:"disadvantages",ar:"عيوب"}]},
+{title:"A Phone Call about a Course",text:"Receptionist: Good morning, City Language Centre. How can I help? Hassan: Hi, I'm calling about the evening English course for professionals. Receptionist: Of course. The next course starts on the fifth of March and runs for ten weeks. Classes are on Mondays and Wednesdays from six to eight. Hassan: That sounds good. Is there a placement test? Receptionist: Yes, it's online and takes about forty minutes. You can do it any time before the first of March. Hassan: And how much does it cost? Receptionist: It's nine hundred dirhams, but there's a ten per cent discount if you register this week. Hassan: Great, I'll register today then.",questions:[{q:"When does the course start?",options:["The first of March","The fifth of March","The tenth of March","Next Monday"],a:1,why:"الكورس بيبدأ 5 مارس. أول مارس ده آخر ميعاد لاختبار تحديد المستوى.",ev:"starts on the fifth of March"},{q:"How many hours of class are there each week?",options:["Two","Four","Six","Ten"],a:1,why:"يومين في الأسبوع × ساعتين (من 6 لـ 8) = 4 ساعات.",ev:"Mondays and Wednesdays from six to eight"},{q:"How long is the placement test?",options:["Ten minutes","About forty minutes","Two hours","One week"],a:1,why:"الاختبار أونلاين وبياخد حوالي 40 دقيقة.",ev:"takes about forty minutes"},{q:"Why will Hassan register today?",options:["The course is full","To get a discount","The test is today","His boss asked him"],a:1,why:"فيه خصم 10% لو سجّل الأسبوع ده.",ev:"ten per cent discount if you register this week"}],words:[{en:"placement test",ar:"اختبار تحديد مستوى"},{en:"register",ar:"يسجّل"},{en:"discount",ar:"خصم"}]}];
+const trNoAI=()=>NOAI;const trErr=(e,m)=>aiErr(e,m);
 const FALL={title:"A New Teacher's First Week",text:"Ahmed started his new job as an Islamic Education teacher at an international school last Sunday. On his first day, he met the principal and his new colleagues, who were very welcoming. He was a little nervous because all of his lessons are taught in English. However, he had prepared carefully. He wrote a clear lesson plan for every class and practised explaining key terms, such as prayer, fasting and charity, in simple English. By Wednesday, he felt much more confident. His students enjoyed the stories he told from the Seerah, and several parents sent emails to thank him. At the end of the week, the principal gave him some positive feedback and one suggestion: to use more group activities. Ahmed decided to try this the following week.",questions:[{q:"Why was Ahmed nervous?",options:["He didn't like his colleagues","His lessons are in English","He was late","He had no lesson plan"],a:1},{q:"What did the students enjoy?",options:["Group games","Stories from the Seerah","Homework","Tests"],a:1},{q:"What did the principal suggest?",options:["More homework","Shorter lessons","More group activities","More emails to parents"],a:2}],words:[{en:"welcoming",ar:"مرحِّب"},{en:"confident",ar:"واثق"},{en:"suggestion",ar:"اقتراح"}]};
-let L=null,lAns=0,lOk=0;
-function showL(x){L=x;lAns=0;lOk=0;$("lTitle").textContent=x.title||"";$("lText").textContent=x.text||"";$("lText").classList.add("hide");$("lShow").textContent="أظهر النص";$("lScore").textContent="";
+let L=null,lAns=0,lOk=0,lPlays=0,lSi=0,lIdx=0,lPeek=false;
+const lSents=t=>(String(t).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean);
+function lInfo(){const n=lSents(L?L.text:"").length;$("lInfo").textContent=lAns===(L&&L.questions||[]).length&&lAns?"":`🎧 سمعت النص ${lPlays} مرة. ركّز وجاوب، وحاول ما تفتحش النص غير لما تخلص الأسئلة.`;$("lLine").textContent=`🔁 جملة جملة (${Math.min(lSi+1,n)} من ${n})`}
+function showL(x){L=x;lAns=0;lOk=0;lPlays=0;lSi=0;lPeek=false;$("lTitle").textContent=x.title||"";$("lText").textContent=x.text||"";$("lText").classList.add("hide");$("lShow").textContent="أظهر النص";$("lScore").textContent="";
  $("lWords").innerHTML=(x.words||[]).map(w=>`<span class="tag" style="background:var(--pri2);color:var(--ink);margin:2px"><span class="en" style="display:inline">${esc(w.en)}</span> = ${esc(w.ar)}</span>`).join("");
- $("lQs").innerHTML=(x.questions||[]).map((q,i)=>`<p class="en" style="font-weight:700;margin:14px 0 4px">${i+1}. ${esc(q.q)}</p>`+(q.options||[]).map((o,j)=>`<button data-l="${i}" data-j="${j}">${esc(o)}</button>`).join("")).join("")}
-showL(FALL);
-$("lShow").onclick=()=>{const h=$("lText").classList.toggle("hide");$("lShow").textContent=h?"أظهر النص":"أخفِ النص"};
-$("lPlay").onclick=()=>{if(L)say(L.text)};
-$("lQs").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||b.disabled)return;const i=+b.dataset.l,q=L.questions[i];
+ $("lQs").innerHTML=(x.questions||[]).map((q,i)=>`<p class="en" style="font-weight:700;margin:14px 0 4px">${i+1}. ${esc(q.q)}</p>`+(q.options||[]).map((o,j)=>`<button data-l="${i}" data-j="${j}">${esc(o)}</button>`).join("")+`<div id="lx${i}" style="direction:rtl;text-align:right;margin:2px 0 6px"></div>`).join("");lInfo()}
+showL(LB[0]);
+$("lShow").onclick=()=>{const h=$("lText").classList.toggle("hide");$("lShow").textContent=h?"أظهر النص":"أخفِ النص";if(!h&&L&&lAns<L.questions.length)lPeek=true};
+$("lPlay").onclick=()=>{if(!L)return;lPlays++;lInfo();say(L.text)};
+$("lSlow").onclick=async()=>{if(!L)return;lPlays++;lInfo();const t=L.text;try{if(tts){await tts.speak(t,{language:"en",rate:.7});return}}catch(e){}try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+$("lLine").onclick=()=>{if(!L)return;const s=lSents(L.text);if(lSi>=s.length)lSi=0;say(s[lSi]);lSi=(lSi+1)%s.length;lInfo()};
+function lMarked(){let h=esc(L.text);(L.questions||[]).forEach(q=>{if(q.ev){const e=esc(q.ev),k=h.indexOf(e);if(k>=0)h=h.slice(0,k)+"<mark>"+e+"</mark>"+h.slice(k+e.length)}});return h}
+$("lQs").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||b.disabled)return;const i=+b.dataset.l,q=L.questions[i],ok=+b.dataset.j===q.a;
  $("lQs").querySelectorAll(`[data-l="${i}"]`).forEach(x=>{x.disabled=true;if(+x.dataset.j===q.a)x.classList.add("r")});
- if(+b.dataset.j===q.a){lOk++;addXP(10,"فهم")}else b.classList.add("w");lAns++;
- if(lAns===L.questions.length){$("lScore").textContent=`النتيجة: ${lOk} من ${lAns}`;S.lr=S.lr||[];S.lr.push({d:today(),s:lOk,n:lAns});S.lr=S.lr.slice(-60);save()}};
-$("lNew").onclick=async()=>{if(!sample){$("lScore").textContent="النصوص الجديدة: "+NOAI;return}
+ if(ok){lOk++;addXP(10,"فهم")}else b.classList.add("w");lAns++;
+ $("lx"+i).innerHTML=`<b style="color:${ok?"var(--ok)":"var(--acc)"}">${ok?"✅ صح":"❌ الإجابة الصح: "+esc((q.options||[])[q.a]||"")}</b>${q.why?" · "+esc(q.why):""}${q.ev?`<div class="en mut" dir="ltr" style="text-align:left;font-size:14px">📍 “${esc(q.ev)}” <button class="spk" data-say="${esc(q.ev)}" aria-label="استمع">🔊</button></div>`:""}`;
+ if(lAns===L.questions.length){const pc=Math.round(lOk/lAns*100);let m=`النتيجة: ${lOk} من ${lAns} (${pc}%)`;
+  if(!lPeek&&lOk===lAns){m+=" 🏆 فهمت كله بالسمع بس! +15";addXP(15,"استماع ممتاز")}else if(pc<60)m+=" · اسمع النص تاني «جملة جملة» وركّز على الأماكن المعلَّمة بالأصفر.";
+  $("lScore").textContent=m;$("lText").innerHTML=lMarked();$("lText").classList.remove("hide");$("lShow").textContent="أخفِ النص";lInfo();
+  S.lr=S.lr||[];S.lr.push({d:today(),s:lOk,n:lAns,p:lPlays,peek:lPeek?1:0});S.lr=S.lr.slice(-60);save()}};
+$("lNew").onclick=async()=>{const bank=()=>{lIdx=(lIdx+1)%LB.length;showL(LB[lIdx]);$("lScore").textContent=`نص من بنك النصوص (${lIdx+1} من ${LB.length}).`+(sample?"":" للنصوص الجديدة بلا حدود: "+trNoAI())};
+ if(!sample){bank();return}
  const d=planDay(curDay());$("lNew").disabled=true;$("lScore").textContent="جارٍ تجهيز نص جديد...";
- try{const x=await sample.json(`Write a short English text for listening and reading practice for an adult Arabic speaker with a good (B1-B2) level who wants professional fluency and plans to teach Islamic Education in English. Today's topic: "${d.h}" (${d.g}). Vary the format (a dialogue, an email, a short article or a story). 130-180 words, natural, useful workplace vocabulary.
-Return ONLY JSON: {"title": string, "text": string, "questions": [4 comprehension questions, each {"q": string, "options": [4 strings], "a": index of the correct option 0-3}], "words": [4 useful words from the text, each {"en": string, "ar": Arabic meaning}]}`,{modelTier:"quick",cache:false});
-  if(x&&x.text&&Array.isArray(x.questions))showL(x);else $("lScore").textContent="تعذّر تجهيز النص. حاول مرة أخرى.";
- }catch(e){$("lScore").textContent=aiErr(e,"تعذّر تجهيز النص. حاول مرة أخرى.")}$("lNew").disabled=false};
+ try{const x=await sample.json(`Write a short English text for LISTENING comprehension practice for an adult Arabic (Egyptian) speaker with a good (B1-B2) level who wants professional fluency and plans to teach Islamic Education in English. Today's topic: "${d.h}" (${d.g}). Vary the format (a dialogue, a voicemail, an announcement, an email read aloud, a short story). 140-190 words, natural, with specific details (times, numbers, reasons, names) that a careful listener must catch.
+Write 5 comprehension questions that test real understanding, not just word matching: 2 detail questions, 1 about a reason (why), 1 inference (what can we understand / what will probably happen), 1 about the main idea or the speaker's attitude. Each has 4 plausible options and exactly one correct answer; vary the correct index.
+For each question add "why": a short explanation in Egyptian Arabic of why the answer is correct (mention any trap), and "ev": the exact short phrase copied word-for-word from the text that proves the answer.
+Return ONLY JSON: {"title": string, "text": string, "questions": [{"q": string, "options": [4 strings], "a": 0-3, "why": string, "ev": string}], "words": [4 useful words from the text, each {"en": string, "ar": Arabic meaning}]}`,{modelTier:"default",cache:false});
+  if(x&&x.text&&Array.isArray(x.questions)&&x.questions.length)showL(x);else bank();
+ }catch(e){bank();$("lScore").textContent=trErr(e,"تعذّر تجهيز نص جديد، فاديتك نص من البنك.")}$("lNew").disabled=false};
 
 /* dictation helper */
 function hookMic(btn,target,isArea){let on=false,base="";
@@ -1245,11 +1332,74 @@ function progCharts(){const box=$("pCharts");if(!box)return;box.innerHTML='<div 
  lineChart($("pc2"),byDay(S.reads||[],a=>a.s).map(p=>({...p,t:Math.round(p.v)+"%"})),100,"دقّة القراءة بصوت عالٍ");
  lineChart($("pc3"),Object.entries(S.days||{}).sort().slice(-10).map(([d,v])=>({d,v,t:v})),Math.max(100,...Object.values(S.days||{1:0})),"نقاطك اليومية")}
 
+/* ===== translation drill (AR <-> EN) ===== */
+let trDir=S.trDir||"ae",trCur=null,trQ=[],trRevNow=false;
+const trKey=it=>it[3];
+function trPool(){const lv=$("trLv").value,tp=$("trTp").value;return TRB.concat(S.trAI||[]).filter(x=>(lv==="all"||x[0]===lv)&&(tp==="all"||x[1]===tp))}
+function trNext(){const rev=S.trRev||[];let it=null;trRevNow=false;
+ if(trQ.length)it=trQ.shift();else if(rev.length&&Math.random()<.3){it=pick(rev);trRevNow=true}
+ else{const p=trPool(),seen=new Set(S.trSeen||[]);let c=p.filter(x=>!seen.has(trKey(x))&&(!trCur||trKey(x)!==trKey(trCur)));if(!c.length){S.trSeen=[];c=p.filter(x=>!trCur||trKey(x)!==trKey(trCur))}it=pick(c.length?c:TRB)}
+ trCur=it;trRender()}
+function trRender(){const ae=trDir==="ae",it=trCur;if(!it)return;
+ $("trAE").className=ae?"acc":"ghost";$("trEA").className=ae?"ghost":"acc";
+ $("trTag").textContent=`${it[0]} · ${TRT[it[1]]||it[1]}`+(trRevNow?" · 🔁 مراجعة لجملة غلطت فيها":"");
+ const src=ae?it[2]:it[3];
+ $("trSrc").innerHTML=ae?`<span dir="rtl">${esc(src)}</span>`:`<span class="en" dir="ltr" style="display:inline">${esc(src)}</span> <button class="spk" data-say="${esc(src)}" aria-label="استمع">🔊</button>`;
+ $("trSrc").style.textAlign=ae?"right":"left";if(ae)$("trSrc").removeAttribute("data-notr");else $("trSrc").setAttribute("data-notr","1");
+ const i=$("trIn");i.value="";i.dir=ae?"ltr":"rtl";i.lang=ae?"en":"ar";i.style.fontFamily=ae?"Manrope":"";i.placeholder=ae?"Write your English translation...":"اكتب الترجمة بالعربي...";
+ $("trMic").classList.toggle("hide",!(ae&&dict&&$("trMic").dataset.ok));$("trRes").innerHTML="";$("trHint").disabled=false;$("trChk").disabled=false;
+ $("trAsk").textContent=ae?"ترجم الجملة دي للإنجليزي:":"ترجم الجملة دي للعربي:"}
+function trSetDir(d){trDir=d;S.trDir=d;save();trRender()}
+$("trAE").onclick=()=>trSetDir("ae");$("trEA").onclick=()=>trSetDir("ea");
+$("trLv").onchange=$("trTp").onchange=()=>{trQ=[];trNext()};
+$("trSkip").onclick=trNext;
+$("trHint").onclick=()=>{if(!trCur)return;$("trHint").disabled=true;const h=trCur[4]||"";$("trRes").innerHTML=`<p class="mut">💡 تلميح: <span class="en" dir="ltr" style="display:inline">${esc(h||"—")}</span></p>`};
+const arNorm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064Aa-z0-9\s]/gi," ");
+const trStop=new Set(["a","an","the","to","of","in","on","at","is","am","are","and","i","you","it","be","في","من","على","الى","ان","و","هو","هي"]);
+function trLocal(ans,ref,ae){const tk=s=>(ae?s.toLowerCase().split(/\s+/).map(norm):arNorm(s).split(/\s+/).map(w=>w.replace(/^(و|ف|ب|ال|وال|بال)(?=\S{3,})/,""))).filter(w=>w&&!trStop.has(w));
+ const r=tk(ref),u=tk(ans);if(!r.length)return{score:0};const hit=r.filter(w=>u.includes(w)).length/r.length,sc=Math.round(Math.min(1,hit*1.1)*10);
+ return{score:sc,verdict:sc>=8?"قريبة جدًا من الإجابة النموذجية 👏":sc>=5?"فيها جزء كويس، قارنها بالنموذج تحت.":"بعيدة عن النموذج، بُص على الإجابة النموذجية وجرّب تاني.",natural:ref,local:1}}
+function trShow(r,ref,ae){const er=Array.isArray(r.errors)?r.errors:[],L2=ae?'class="en" dir="ltr" style="text-align:left"':'dir="rtl"',sp=t=>ae?` <button class="spk" data-say="${esc(t)}" aria-label="استمع">🔊</button>`:"";
+ const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
+ $("trRes").innerHTML=`<div class="fb" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(r.verdict||"")}</b><span class="score">${sc}/10</span></div>
+ ${er.length?`<p style="margin:12px 0 4px;font-weight:700">❌ الأخطاء (${er.length})</p>`+er.map(e=>`<div style="border-bottom:1px dashed var(--line);padding:8px 0"><span ${L2}><s style="color:#c0392b">${esc(e.wrong||"")}</s> → <b style="color:#15803d">${esc(e.right||"")}</b></span><br><span>${esc(e.why||"")}</span></div>`).join(""):(r.local?"":'<p class="mut">ما فيش أخطاء 👏</p>')}
+ ${r.corrected&&!r.local?`<p style="margin:12px 0 4px;font-weight:700">✅ ترجمتك بعد التصحيح</p><div ${L2}>${esc(r.corrected)}${sp(r.corrected)}</div>`:""}
+ <p style="margin:12px 0 4px;font-weight:700">⭐ ${r.local?"الإجابة النموذجية":"أطبع صيغة يقولها أهل اللغة"}</p><div ${L2}>${esc(r.natural||ref)}${sp(r.natural||ref)}</div>
+ ${Array.isArray(r.alt)&&r.alt.length?`<p style="margin:12px 0 4px;font-weight:700">🔀 صيغ تانية صح</p>`+r.alt.map(a=>`<div ${L2}>• ${esc(a)}${sp(a)}</div>`).join(""):""}
+ ${r.tip?`<p style="margin:12px 0 0">💡 ${esc(r.tip)}</p>`:""}
+ ${r.local?`<p class="note" style="margin-top:10px">ده تصحيح تقريبي بالمقارنة مع الإجابة النموذجية. للتصحيح الذكي اللي بيشرح كل غلطة: ${esc(trNoAI())}</p>`:""}
+ <div class="row" style="margin-top:12px"><button class="acc" id="trGo">الجملة اللي بعدها ➜</button><button class="ghost" id="trAgain">🔁 جرّب تاني</button></div></div>`;
+ $("trGo").onclick=trNext;$("trAgain").onclick=()=>{$("trRes").innerHTML="";$("trIn").focus()};$("trSrc").removeAttribute("data-notr")}
+async function trCheck(){const it=trCur,ans=$("trIn").value.trim();if(!it)return;if(!ans){toast("اكتب ترجمتك الأول");return}
+ const ae=trDir==="ae",src=ae?it[2]:it[3],ref=ae?it[3]:it[2];$("trChk").disabled=true;$("trRes").innerHTML='<p class="mut">⏳ بصحّح ترجمتك...</p>';let r=null;
+ if(sample){try{r=await sample.json(`You are a kind but precise English teacher correcting a TRANSLATION exercise for an adult Egyptian learner (B1-B2, aiming at professional fluency for work, job interviews and teaching Islamic Education in English).
+Direction: ${ae?"Arabic → English (the learner writes English)":"English → Arabic (the learner writes Arabic; you are checking whether he UNDERSTOOD the English correctly)"}.
+Source sentence: ${JSON.stringify(src)}
+Reference translation (one possible answer): ${JSON.stringify(ref)}
+Learner's translation: ${JSON.stringify(ans)}
+Judge meaning accuracy first, then grammar, word choice and naturalness. Accept ANY correct, natural translation, not only the reference; do not penalise valid alternatives or small stylistic differences.${ae?"":" Ignore Arabic spelling, hamza and diacritics; focus on whether the meaning of every English part was understood."}
+Return ONLY JSON: {"score": integer 0-10, "verdict": one short encouraging sentence in Egyptian Arabic, "errors": [each real mistake: {"wrong": exact part of the learner's text, "right": the fix, "why": short clear reason in Egyptian Arabic}] (empty if none), "corrected": the learner's own translation with minimal corrections (${ae?"English":"Arabic"}), "natural": the most natural way a native speaker would say it (${ae?"English":"Arabic"}), "alt": [1-2 other correct versions in ${ae?"English":"Arabic"}], "tip": one useful tip in Egyptian Arabic about a word or structure in this sentence}`,{modelTier:"default",cache:false})}catch(e){r=null}}
+ if(!r||typeof r.score!=="number"&&isNaN(+r.score))r=trLocal(ans,ref,ae);
+ trShow(r,ref,ae);const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
+ S.tr=S.tr||{n:0,sum:0};S.tr.n++;S.tr.sum+=sc;S.trHist=(S.trHist||[]);S.trHist.push({d:today(),dir:trDir,src,ans,s:sc,fix:r.natural||ref});S.trHist=S.trHist.slice(-40);
+ S.trSeen=(S.trSeen||[]).concat(trKey(it)).slice(-200);S.trRev=(S.trRev||[]).filter(x=>trKey(x)!==trKey(it));if(sc<7)S.trRev.push(it);S.trRev=S.trRev.slice(-40);
+ save();addXP(sc*2+(sc>=9?5:0),"ترجمة");trStats();$("trChk").disabled=false}
+$("trChk").onclick=trCheck;$("trIn").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))trCheck()};
+function trStats(){const t=S.tr||{n:0,sum:0},rv=(S.trRev||[]).length,h=(S.trHist||[]).slice(-10).reverse();
+ $("trStats").textContent=t.n?`ترجمت ${t.n} جملة · متوسطك ${(t.sum/t.n).toFixed(1)}/10 · ${rv} جملة هترجعلك للمراجعة`:"لسه ما ترجمتش ولا جملة. يلّا أول واحدة!";
+ $("trHist").innerHTML=h.map(x=>`<details style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px"><summary style="cursor:pointer"><b>${x.s}/10</b> · ${x.dir==="ae"?"عربي ← إنجليزي":"إنجليزي ← عربي"} · <span ${x.dir==="ae"?"":'class="en" dir="ltr"'}>${esc(String(x.src).slice(0,45))}…</span></summary><div style="margin-top:6px">✍️ <span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.ans)}</span><br>⭐ <span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.fix)}</span></div></details>`).join("")}
+$("trAI").onclick=async()=>{if(!sample){toast("الجمل الجديدة: "+trNoAI());return}
+ const d=planDay(curDay()),lv=$("trLv").value==="all"?"B1-B2":$("trLv").value,tp=$("trTp").value;$("trAI").disabled=true;$("trAI").textContent="⏳ بجهّز جمل جديدة...";
+ try{const x=await sample.json(`Create 8 sentences for an Arabic⇄English translation drill for an adult Egyptian learner (level ${lv}) preparing for work in English, job interviews and teaching Islamic Education to English speakers. Theme of today's lesson: "${d.h}" (${d.g})${tp!=="all"?`; context: ${TRT[tp]}`:""}. Each sentence should practise a useful structure or expression (phrasal verbs, collocations, tenses, polite phrases), 6-16 words, realistic and varied. Arabic must be clear Modern Standard Arabic.
+Return ONLY JSON: {"items":[{"lv":"A2|B1|B2|C1","tp":"daily|work|teach|interview","ar": Arabic sentence,"en": natural English translation,"hint": the key English structure or phrase to use}]}`,{modelTier:"default",cache:false});
+  const it=(x&&Array.isArray(x.items)?x.items:[]).filter(o=>o&&o.ar&&o.en).map(o=>[o.lv||"B1",TRT[o.tp]?o.tp:"work",o.ar,o.en,o.hint||""]);
+  if(it.length){S.trAI=(S.trAI||[]).concat(it).slice(-80);save();trQ=it.slice(1);trCur=it[0];trRevNow=false;trRender();toast(`جهّزتلك ${it.length} جمل جديدة عن موضوع اليوم`)}else toast("ما قدرتش أجهّز جمل، جرّب تاني")
+ }catch(e){toast(trErr(e,"ما قدرتش أجهّز جمل، جرّب تاني"))}$("trAI").disabled=false;$("trAI").textContent="✨ جمل جديدة بموضوع اليوم"};
 /* routing */
-const VIEWS=["play","game","call","read","bank","levels","dict","today","speak","listen","talk","cards","test","progress","hw"];
+const VIEWS=["play","game","call","read","bank","levels","dict","today","speak","listen","talk","cards","test","progress","hw","tr"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"play";if(v==="game"&&!G){location.hash="play";return}if(v!=="game"&&G){clearInterval(G.tm);G=null}if(v!=="call"&&v!=="read"){try{speechSynthesis.cancel()}catch(e){}}
  VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
- if(!goingBack&&HIST[HIST.length-1]!==v)HIST.push(v);goingBack=false;$("backBtn").classList.toggle("hide",v==="play");if(v==="play"){hud();$("hLv").textContent=(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0]}if(v==="levels")drawLadder();if(v==="bank")renderBank();if(v==="hw"){drawQR();hwList()}if(v==="today")renderToday();if(v==="dict"){drawDH();setTimeout(()=>$("dq").focus(),50)}if(v==="cards")syncMine();if(v==="progress"){renderProgress();progCharts()}document.querySelector("header").classList.toggle("hide",v==="game");if(v==="cards")nextCard()}
+ if(!goingBack&&HIST[HIST.length-1]!==v)HIST.push(v);goingBack=false;$("backBtn").classList.toggle("hide",v==="play");if(v==="play"){hud();$("hLv").textContent=(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0]}if(v==="levels")drawLadder();if(v==="bank")renderBank();if(v==="hw"){drawQR();hwList()}if(v==="tr"){if(!trCur)trNext();trStats()}if(v==="today")renderToday();if(v==="dict"){drawDH();setTimeout(()=>$("dq").focus(),50)}if(v==="cards")syncMine();if(v==="progress"){renderProgress();progCharts()}document.querySelector("header").classList.toggle("hide",v==="game");if(v==="cards")nextCard()}
 /* ===== handwriting upload + QR ===== */
 const HW_URL="https://klassiuaeapp-hue.github.io/english-app/#hw";
 function drawQR(){const box=$("hwQr");if(!box||box.dataset.done)return;try{const q=qrcode(0,"M");q.addData(HW_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:false});box.dataset.done=1}catch(e){box.textContent=""}
@@ -1291,7 +1441,7 @@ $("hwPick").onchange=e=>{hwRun(e.target.files[0]);e.target.value=""};
 addEventListener("hashchange",route);
 
 /* mic buttons (browser speech recognition) */
-if(dict){$("mic").classList.remove("hide");$("dMic").classList.remove("hide");$("cmic").classList.remove("hide");hookMic($("dMic"),$("dq"),false);hookMic($("mic"),$("ans"),true);hookMic($("cmic"),$("cin"),false)}
+if(dict){$("mic").classList.remove("hide");$("dMic").classList.remove("hide");$("cmic").classList.remove("hide");hookMic($("dMic"),$("dq"),false);hookMic($("mic"),$("ans"),true);hookMic($("cmic"),$("cin"),false);$("trMic").dataset.ok=1;hookMic($("trMic"),$("trIn"),true)}
 apiShow();
 renderToday();hud();route();
 /* ===== tap-to-translate: اضغط على أي كلمة إنجليزية لترى معناها (والتعبير كامل) ===== */

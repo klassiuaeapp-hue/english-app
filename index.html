@@ -148,6 +148,11 @@ textarea{min-height:130px;direction:ltr;text-align:left}
 .reading{font-size:clamp(19px,4.6vw,23px);line-height:2;margin:0}
 .reading span{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .2s,color .2s}
 .reading span.g{color:#fff;background:var(--ok)}.reading span.r{color:#fff;background:#d92d20}
+.reading span.y{color:#1d1d1d;background:#f5b301}
+.rw.y{background:#f5b301;color:#1d1d1d}.rw.g2{background:var(--ok)}
+#wtP{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(420px,calc(100vw - 24px));background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}
+#wtP .w{font:800 28px Manrope;direction:ltr}#wtP .res{min-height:1.5em;margin:8px 0 0;line-height:1.7}
+.heardBox{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.8}
 .reading span.cur{outline:2px dashed var(--acc);outline-offset:1px}
 .rBar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:2;border-top:1px solid var(--line)}
 .rw{display:inline-block;margin:3px;padding:4px 10px;border-radius:99px;background:#d92d20;color:#fff;font:700 15px Manrope;cursor:pointer;border:0;min-height:36px}
@@ -628,9 +633,9 @@ let sample=mkSample(),dict=null;
 const tts=null;
 let micT=null;
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;let rec=null,stopRes=null,want=false,lastF="",tries=0;
- function open(res,rej,again){rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;lastF="";
+ function open(res,rej,again){rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;try{rec.maxAlternatives=5}catch(e){}lastF="";
   let started=again;
-  rec.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){let t=r[0].transcript.trim();const lf=lastF.toLowerCase();if(lf&&t.toLowerCase().startsWith(lf))t=t.slice(lf.length).trim();if(r[0].transcript.trim())lastF=r[0].transcript.trim();if(t&&micT)micT.final(t)}else p+=r[0].transcript}if(micT)micT.partial(p.trim())};
+  rec.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){let t=r[0].transcript.trim();const lf=lastF.toLowerCase();if(lf&&t.toLowerCase().startsWith(lf))t=t.slice(lf.length).trim();if(r[0].transcript.trim())lastF=r[0].transcript.trim();if(t&&micT)micT.final(t,{conf:r[0].confidence||0,alts:Array.from(r).map(a=>a.transcript.trim())})}else p+=r[0].transcript}if(micT)micT.partial(p.trim())};
   rec.onstart=()=>{tries=0;if(!again){started=true;if(micT)micT.state("listening");res()}};
   rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")want=false;if(!started){const x=new Error(e.error);x.code=(e.error==="not-allowed"||e.error==="service-not-allowed")?"not_granted":e.error;rej(x)}};
   rec.onend=()=>{rec=null;if(want&&started&&tries<20){tries++;setTimeout(()=>{if(!want){if(micT)micT.state("idle");return}try{open(()=>{},()=>{},true)}catch(e){want=false;if(micT)micT.state("idle")}},150);return}
@@ -936,9 +941,9 @@ function showItem(){const it=G.items[G.i];$("gFb").className="gfb";$("gProg").st
   $("pool").onclick=e=>{const b=e.target.closest("[data-w]");if(b&&!ans.includes(+b.dataset.w)){ans.push(+b.dataset.w);draw()}};
   $("ansl").onclick=e=>{const b=e.target.closest("[data-a]");if(b){ans.splice(+b.dataset.a,1);draw()}};
   $("ordOk").onclick=()=>{if(!ans.length)return;const u=ans.map(i=>it.words[i]).join(" ");answer(u===it.s,it.s)}}
- if(it.type==="speak"){let heard="";$("sSkip").onclick=()=>{G.i++;next()};
+ if(it.type==="speak"){let heard="";const sUns=new Set();$("sSkip").onclick=()=>{G.i++;next()};
   $("sMic").onclick=()=>{if(!dict){answer(false,it.s);return}
-   micT={partial:t=>{$("heard").textContent=heard+t},final:t=>{heard+=t+" ";$("heard").textContent=heard},state:s=>{$("sMic").textContent=s==="listening"?"⏹ انتهيت":"🎤 تحدّث";if(s==="idle"&&heard){const a=it.s.split(" ").map(norm),u=heard.split(/\s+/).map(norm);const ok=a.filter(w=>u.includes(w)).length/a.length;answer(ok>=.7,it.s,Math.round(ok*100)+"% من الكلمات واضحة")}}};
+   micT={partial:t=>{$("heard").textContent=heard+t},final:(t,x)=>{heard+=t+" ";unsureSet(t,x).forEach(w=>sUns.add(w));$("heard").textContent=heard},state:s=>{$("sMic").textContent=s==="listening"?"⏹ انتهيت":"🎤 تحدّث";if(s==="idle"&&heard){const a=it.s.split(" ").map(norm).filter(Boolean),u=heard.split(/\s+/).map(norm);const ok=a.filter(w=>u.includes(w)&&!sUns.has(w)).length/a.length,un=a.filter(w=>u.includes(w)&&sUns.has(w));answer(ok>=.7,it.s,Math.round(ok*100)+"% من الكلمات واضحة · سمعت: «"+heard.trim()+"»"+(un.length?" · مش متأكد من: "+un.join(", "):""))}}};
    if($("sMic").textContent.includes("⏹")){dict.stop().catch(()=>{});return}
    dict.start().catch(()=>{$("heard").textContent="لم أستطع تشغيل الميكروفون، اضغط «لا أستطيع الآن»."})}}}
 $("gBody").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.disabled||!G)return;const it=G.items[G.i];
@@ -1069,45 +1074,86 @@ const STORIES=[
 ["C1","Learning a Language as an Adult","Many adults believe they are too old to become fluent in a new language, but research suggests otherwise. Although children often develop a more natural accent, adults usually learn grammar and vocabulary faster because they can use strategies and make connections. The real secret is consistent practice. Short daily sessions, especially ones that involve speaking and listening, are far more effective than occasional long ones. Most importantly, successful learners are not afraid of making mistakes; they see every error as a step forward."]];
 let SL=STORIES.map(x=>({lv:x[0],t:x[1],x:x[2]}));
 const toks=x=>x.split(/\s+/).filter(Boolean);
-let RW=[],RK=[],RS=[],rHeard="",rOn=false;
+let RW=[],RK=[],RS=[],rHeard="",rOn=false,rH=[];
 const rk=w=>w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,"");
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 const NUM={one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",seventeen:"17"};
 function same(w,h){if(!w||!h)return false;const a=w.replace(/'/g,""),b=h.replace(/'/g,"");if(a===b)return true;if(NUM[w]===h||NUM[h]===w)return true;
  if(w.includes("'")&&h===w.split("'")[0])return true;if(a.replace(/s$/,"")===b.replace(/s$/,"")&&a.length>3)return true;return a.length>=5&&lev(a,b)<=1}
+/* stricter pronunciation check: unsure words (yellow) + single-word test */
+const FILL=/^(um+|uh+|ah+|er+|hmm+)$/;
+function htoks(text,u){return toks(text).map(rk).filter(h=>h&&!FILL.test(h)).map(h=>({h,u:!!(u&&u.has(h))}))}
+function unsureSet(top,x){const s=new Set();if(!x)return s;const T=toks(top).map(rk).filter(Boolean);
+ if(x.conf>0&&x.conf<.6)T.forEach(h=>{if(h.length>=4)s.add(h)});
+ (x.alts||[]).slice(1).map(a=>toks(a).map(rk).filter(Boolean)).filter(a=>a.length&&Math.abs(a.length-T.length)<=2).forEach(a=>{const A=new Set(a);T.forEach(h=>{if(h.length>=4&&!A.has(h))s.add(h)})});return s}
+let WT={w:"",ok:0};
+function wordTest(word){word=String(word).replace(/[^A-Za-z0-9'’-]/g,"");if(!word)return;if(WT.w!==word)WT={w:word,ok:0};
+ let P=$("wtP");if(!P){P=document.createElement("div");P.id="wtP";document.body.appendChild(P)}
+ P.innerHTML=`<div class="row" style="justify-content:space-between"><b>🔍 اختبار الكلمة لوحدها</b><button class="ghost" id="wtX" aria-label="إغلاق">✕</button></div>
+ <div class="w"></div><p class="mut" style="margin:4px 0 8px;font-size:14px">من غير جملة حواليها التطبيق ما يقدرش يخمّن الكلمة، فده اختبار أدق لنطقك.</p>
+ <div class="row" style="justify-content:center;gap:10px"><button class="ghost" id="wtS">🔊 اسمعها</button><button class="acc" id="wtM">🎤 قولها</button></div><div class="res" id="wtR"></div>`;
+ P.querySelector(".w").textContent=word;
+ $("wtX").onclick=()=>{try{if(dict)dict.stop().catch(()=>{})}catch(e){}P.remove()};
+ $("wtS").onclick=()=>say(word);
+ $("wtM").onclick=()=>{const R=$("wtR");if(!dict){R.textContent="الميكروفون مش متاح في المتصفح ده.";return}
+  if($("wtM").textContent.includes("⏹")){dict.stop().catch(()=>{});return}
+  try{speechSynthesis.cancel()}catch(e){}
+  let got="",info=null,live="",done=false;R.textContent="🎙 قول الكلمة مرة واحدة بوضوح...";
+  const judge=()=>{if(done)return;done=true;const heard=(got||live).trim();
+   if(!heard){R.textContent="ما سمعتش حاجة. اضغط 🎤 وقول الكلمة.";return}
+   const H=toks(heard).map(rk).filter(h=>h&&!FILL.test(h)),t=rk(word),hit=H.join("")===t||(H.length<=2&&H.includes(t));
+   const conf=info&&info.conf>0?Math.round(info.conf*100):0,alts=info?[...new Set((info.alts||[]).slice(1).filter(a=>rk(a.replace(/\s+/g,""))!==rk(heard.replace(/\s+/g,""))))].slice(0,3):[];
+   const unsure=hit&&info&&((conf&&conf<70)||alts.length&&!alts.every(a=>toks(a).map(rk).includes(t)));
+   const q=x=>`«<span class="en">${esc(x)}</span>»`;
+   let m;if(hit&&!unsure){WT.ok++;m=`✅ سمعتك بتقول ${q(heard)}${conf?` (ثقة ${conf}%)`:""}. نطق واضح!${WT.ok>=2?` نجحت ${WT.ok} مرات ورا بعض 💪`:" قولها مرة كمان للتأكيد."}`}
+   else if(hit){WT.ok=0;m=`🟡 سمعتك بتقول ${q(heard)} بس مش متأكد${conf?` (ثقة ${conf}%)`:""}${alts.length?`، ممكن كمان تكون: ${alts.map(q).join("، ")}`:""}. اسمعها 🔊 وقولها أبطأ.`}
+   else{WT.ok=0;m=`❌ سمعتك بتقول ${q(heard)} مش ${q(word)}. اسمعها 🔊 وقلّد النطق وجرّب تاني.`}
+   R.innerHTML=m};
+  micT={partial:t=>{live=t;if(t)R.innerHTML=`🎙 <span class="en">${esc(t)}</span>`},
+   final:(t,x)=>{got+=" "+t;info=x||null;dict.stop().catch(()=>{})},
+   state:st=>{const on=st==="listening";$("wtM").textContent=on?"⏹ خلاص":"🎤 قولها";if(st==="idle")judge()}};
+  dict.start().catch(e=>{R.textContent=e&&e.code==="not_granted"?"اسمح بالميكروفون الأول.":"تعذّر تشغيل الميكروفون."})};
+ say(word)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-wt]");if(b){e.preventDefault();e.stopPropagation();wordTest(b.dataset.wt)}},true);
 function fillStories(){$("story").innerHTML=SL.map((s,i)=>`<option value="${i}">${esc(s.lv)} · ${esc(s.t)}</option>`).join("")}
-function loadStory(i){const s=SL[i];$("stTitle").textContent=s.t;RW=toks(s.x);RK=RW.map(rk);RS=RW.map(()=>"");rHeard="";
+function loadStory(i){const s=SL[i];$("stTitle").textContent=s.t;RW=toks(s.x);RK=RW.map(rk);RS=RW.map(()=>"");rHeard="";rH=[];
  $("stText").innerHTML=RW.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join(" ");$("rFb").className="fb";$("rLive").textContent="";$("rState").textContent="اضغط 🎤 وابدأ القراءة";paint(0)}
-function align(text){const H=toks(text).map(rk).filter(h=>h&&!/^(um+|uh+|ah+|er+|hmm+)$/.test(h));const st=RW.map(()=>"");let p=0,miss=0;
- for(let k=0;k<H.length;k++){const h=H[k];if(p>=RW.length)break;let f=-1;
+function align(H){const st=RW.map(()=>"");let p=0,miss=0;
+ for(let k=0;k<H.length;k++){const h=H[k].h;if(p>=RW.length)break;let f=-1;
   for(let j=p;j<Math.min(RW.length,p+4);j++)if(same(RK[j],h)){f=j;break}
-  if(f<0)for(let j=p+4;j<Math.min(RW.length-1,p+25);j++)if(same(RK[j],h)&&(k+1>=H.length||same(RK[j+1],H[k+1]))){f=j;break}
-  if(f>=0){for(let j=p;j<f;j++)st[j]="r";st[f]="g";p=f+1;miss=0}else{miss++;if(miss>=2){st[p]="r";p++;miss=0}}}
+  if(f<0)for(let j=p+4;j<Math.min(RW.length-1,p+25);j++)if(same(RK[j],h)&&(k+1>=H.length||same(RK[j+1],H[k+1].h))){f=j;break}
+  if(f>=0){for(let j=p;j<f;j++)st[j]="r";st[f]=H[k].u?"y":"g";p=f+1;miss=0}else{miss++;if(miss>=2){st[p]="r";p++;miss=0}}}
  return{st,p}}
 function paint(p){$("stText").querySelectorAll("span").forEach((s,i)=>{s.className=(RS[i]||"")+(i===p&&rOn?" cur":"")})}
-function rUpdate(partial){const a=align(rHeard+" "+(partial||""));RS=a.st;paint(a.p);$("rLive").textContent=partial||"";
- const g=RS.filter(x=>x==="g").length;if(rOn)$("rState").textContent=`🎙 أسمعك... ${g} من ${RW.length} كلمة صحيحة`;return a.p}
+function rUpdate(partial){const a=align(rH.concat(htoks(partial||"")));RS=a.st;paint(a.p);$("rLive").textContent=partial||"";
+ const g=RS.filter(x=>x==="g").length,y=RS.filter(x=>x==="y").length;if(rOn)$("rState").textContent=`🎙 أسمعك... ${g} من ${RW.length} كلمة صحيحة${y?` · ${y} مش متأكد منها`:""}`;return a.p}
 $("story").onchange=()=>loadStory(+$("story").value);
 $("stText").onclick=e=>{const s=e.target.closest("[data-w]");if(s&&!rOn)say(RW[+s.dataset.w].replace(/[^A-Za-z0-9'’ -]/g,""))};
 $("rAgain").onclick=()=>{if(rOn)dict.stop().catch(()=>{});loadStory(+$("story").value)};
 $("rMic").onclick=()=>{if(!dict){$("rState").textContent="الميكروفون غير متاح في هذا المتصفح. افتح الموقع في Chrome أو Edge أو Safari.";return}
  if(rOn){dict.stop().catch(()=>{});return}stopAll();
- micT={partial:t=>rUpdate(t),final:t=>{rHeard+=" "+t;const p=rUpdate("");if(p>=RW.length)dict.stop().catch(()=>{})},
+ micT={partial:t=>rUpdate(t),final:(t,x)=>{rHeard+=" "+t;rH.push(...htoks(t,unsureSet(t,x)));const p=rUpdate("");if(p>=RW.length)dict.stop().catch(()=>{})},
   state:s=>{rOn=s==="listening";$("rMic").classList.toggle("on",rOn);$("rMic").textContent=rOn?"⏹":"🎤";if(!rOn){rUpdate("");$("rState").textContent=rHeard.trim()?"توقفت. اضغط 🎤 لتكمل، أو «انتهيت» للتقييم":"اضغط 🎤 وابدأ القراءة"}}};
  dict.start().catch(e=>{$("rState").textContent=e&&e.code==="not_granted"?"اسمح بالميكروفون لتستخدم اختبار القراءة":"تعذّر تشغيل الميكروفون"})};
-$("rDone").onclick=async()=>{if(rOn){await dict.stop().catch(()=>{})}const a=align(rHeard);RS=a.st;
+$("rDone").onclick=async()=>{if(rOn){await dict.stop().catch(()=>{})}const a=align(rH);RS=a.st;
  for(let j=a.p;j<RW.length;j++)RS[j]="r";paint(-1);
- const g=RS.filter(x=>x==="g").length,n=RW.length,pc=Math.round(g/n*100),bad=[...new Set(RW.filter((w,i)=>RS[i]==="r").map(w=>w.replace(/[^A-Za-z0-9'’-]/g,"")).filter(Boolean))];
+ const cl=w=>w.replace(/[^A-Za-z0-9'’-]/g,""),g=RS.filter(x=>x==="g").length,yl=RS.filter(x=>x==="y").length,n=RW.length,pc=Math.round(g/n*100),bad=[...new Set(RW.filter((w,i)=>RS[i]==="r").map(cl).filter(Boolean))],uns=[...new Set(RW.filter((w,i)=>RS[i]==="y").map(cl).filter(Boolean))],hard=[...new Set(RW.filter((w,i)=>RS[i]==="g"&&cl(w).length>=7).map(cl))].filter(w=>!uns.includes(w)).slice(0,12);
  if(!rHeard.trim()){$("rState").textContent="لم أسمع قراءة بعد. اضغط 🎤 واقرأ القصة.";loadStory(+$("story").value);return}
  const f=$("rFb");f.className="fb on";
- f.innerHTML=`<span class="score">${pc}%</span> <span class="mut">${g} من ${n} كلمة صحيحة</span>${bad.length?`<h3>تدرّب على هذه الكلمات (اضغطها لتسمعها)</h3><div>${bad.slice(0,20).map(w=>`<button class="rw" data-say="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:"<p>قراءة ممتازة، ولا كلمة حمراء! 🏆</p>"}<div id="mahaFb"><p class="mut">مها تكتب لك ملاحظاتها...</p></div>`;
+ const chips=(L,c)=>L.map(w=>`<button class="rw ${c}" data-wt="${esc(w)}">${esc(w)}</button>`).join("");
+ f.innerHTML=`<span class="score">${pc}%</span> <span class="mut">${g} من ${n} كلمة صحيحة${yl?` · ${yl} 🟡 مش متأكد منها`:""}</span>
+ <h3>📝 ده اللي التطبيق سمعه بالظبط</h3><div class="heardBox en">${esc(rHeard.trim())}</div>
+ <p class="mut" style="font-size:14px">تنبيه: التعرّف على الصوت بيخمّن الكلمة من الجملة، فساعات يكتب الكلمة صح حتى لو نطقك مش مظبوط. عشان كده اختبر الكلمات المهمة لوحدها 👇 (اضغط أي كلمة)</p>
+ ${bad.length?`<h3>❌ كلمات غلط أو اتنطت</h3><div>${chips(bad.slice(0,20),"")}</div>`:"<p>ولا كلمة حمراء! 🏆</p>"}
+ ${uns.length?`<h3>🟡 كلمات مش متأكد منها</h3><div>${chips(uns.slice(0,20),"y")}</div>`:""}
+ ${hard.length?`<h3>🔍 كلمات صعبة طلعت خضرا، اتأكد منها لوحدها</h3><div>${chips(hard,"g2")}</div>`:""}<div id="mahaFb"><p class="mut">مها تكتب لك ملاحظاتها...</p></div>`;
  S.reads=(S.reads||[]);S.reads.push({d:today(),s:pc});S.reads=S.reads.slice(-60);save();addXP(20+Math.round(pc/4),"قراءة");if(pc>=95)confetti();
  const maha=PEOPLE[0];if(!sample){$("mahaFb").innerHTML="";return}
  try{const r=await sample.json(`You are Maha, a warm British-Arab English teacher. Your student Hussein (Arabic speaker, good level) just read this text aloud:
 """${SL[+$("story").value].x}"""
 Speech recognition heard:
 """${rHeard.trim()}"""
-Words marked wrong or skipped: ${bad.join(", ")||"none"}. Accuracy ${pc}%. Note: speech recognition is imperfect, so treat a few red words as possible recognition errors, but repeated or similar mistakes are likely pronunciation problems typical of Arabic speakers (p/b, v/f, short vowels, silent letters, -ed endings, consonant clusters).
+Words marked wrong or skipped: ${bad.join(", ")||"none"}. Words the recogniser was unsure about: ${uns.join(", ")||"none"}. Accuracy ${pc}%. Note: speech recognition is imperfect, so treat a few red words as possible recognition errors, but repeated or similar mistakes are likely pronunciation problems typical of Arabic speakers (p/b, v/f, short vowels, silent letters, -ed endings, consonant clusters).
 Return ONLY JSON: {"spoken": what you say to him out loud, 2-3 short warm sentences in simple English with one specific pronunciation tip, "tips_ar": 2-4 short Arabic tips, each naming the English word and how to say it (e.g. with a simple Arabic-letter guide), "focus": up to 5 English words to practise}`,{modelTier:"default"});
   $("mahaFb").innerHTML=`<h3>ملاحظات مها <button class="spk" data-say="${esc(r.spoken||"")}" aria-label="استمع">🔊</button></h3><div class="en">${esc(r.spoken||"")}</div><ul>${(r.tips_ar||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
   speakAs(r.spoken||"",maha);

@@ -180,6 +180,22 @@ header .wrap{position:relative}
 :root[data-theme=dark] .tasks .go{color:#7fd0dc}
 mark{background:#ffd84a;color:#10232a;border-radius:4px;padding:0 2px}
 details summary{cursor:pointer;margin:6px 0}
+/* tap-to-translate */
+.trPop{position:fixed;z-index:20;width:min(340px,calc(100vw - 20px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:14px 16px 12px;font-size:15px;line-height:1.6;animation:trIn .15s ease-out}
+@keyframes trIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.trPop .trHd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trPop .trW{font:800 20px Manrope,sans-serif;direction:ltr;unicode-bidi:isolate}
+.trPop .trIpa{color:var(--mut);font-size:13px;direction:ltr;unicode-bidi:isolate}
+.trPop .trAr{font-size:18px;font-weight:700;margin:6px 0 2px;color:var(--pri)}
+:root[data-theme=dark] .trPop .trAr{color:#7fd0dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .trPop .trAr{color:#7fd0dc}}
+.trPop .trEx{background:var(--pri2);border-radius:12px;padding:8px 10px;margin:8px 0 4px}
+.trPop .trEx b.en{display:block;font-size:16px}
+.trPop .trSn{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
+.trPop .trBar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.trPop .trBar button,.trPop .trSp{font:600 13px inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer}
+.trPop .trX{margin-inline-start:auto;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px;min-height:32px}
+.trHi{background:color-mix(in srgb,var(--acc) 28%,transparent);border-radius:4px}
 </style>
 </head>
 <body>
@@ -1232,6 +1248,78 @@ addEventListener("hashchange",route);
 if(dict){$("mic").classList.remove("hide");$("dMic").classList.remove("hide");$("cmic").classList.remove("hide");hookMic($("dMic"),$("dq"),false);hookMic($("mic"),$("ans"),true);hookMic($("cmic"),$("cin"),false)}
 apiShow();
 renderToday();hud();route();
+/* ===== tap-to-translate: اضغط على أي كلمة إنجليزية لترى معناها (والتعبير كامل) ===== */
+(function(){
+const LAT=/[A-Za-z]/,WCH=/[A-Za-z'’\-]/,CACHE=new Map();let pop=null,hi=null,lastSel="",req=0;
+const SKIP="button,input,textarea,select,a,label,.trPop,[data-notr],[contenteditable=''],[contenteditable=true],nav,header";
+function close(){if(pop){pop.remove();pop=null}if(hi){try{const p=hi.parentNode;while(hi.firstChild)p.insertBefore(hi.firstChild,hi);hi.remove();p.normalize()}catch(e){}hi=null}req++}
+function caretAt(x,y){if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p&&{node:p.offsetNode,off:p.offset}}
+ if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r&&{node:r.startContainer,off:r.startOffset}}return null}
+function blockOf(n){let e=n.nodeType===3?n.parentElement:n;return e.closest("p,li,td,blockquote,h1,h2,h3,h4,.card,section,div")||e}
+function sentenceAround(block,node,start,len){
+ let pre="";try{const r=document.createRange();r.setStart(block,0);r.setEnd(node,start);pre=r.toString()}catch(e){}
+ const all=block.textContent||"",i=pre.length,a=Math.max(pre.slice(0,i).search(/[^.!?؟\n]*$/),0);
+ let b=all.slice(i+len).search(/[.!?؟\n]/);b=b<0?all.length:i+len+b+1;
+ let s=all.slice(a,b).replace(/\s+/g," ").trim();if(s.length>400){const k=Math.max(0,i-a-180);s=s.slice(k,k+380)}return s}
+function wordAt(x,y){const c=caretAt(x,y);if(!c||!c.node||c.node.nodeType!==3)return null;const t=c.node.data;let s=c.off,e=c.off;
+ if(s>=t.length||!WCH.test(t[s]||""))if(s>0&&WCH.test(t[s-1]))s=e=s-1;else return null;
+ while(s>0&&WCH.test(t[s-1]))s--;while(e<t.length&&WCH.test(t[e]))e++;
+ let w=t.slice(s,e).replace(/^['’\-]+|['’\-]+$/g,"");if(!LAT.test(w))return null;
+ const r=document.createRange();r.setStart(c.node,s);r.setEnd(c.node,e);const box=r.getBoundingClientRect();
+ if(x<box.left-4||x>box.right+4||y<box.top-4||y>box.bottom+4)return null;
+ return{w,node:c.node,s,e,rect:box,ctx:sentenceAround(blockOf(c.node),c.node,s,e-s)}}
+function place(rect){const W=Math.min(340,innerWidth-20);let l=rect.left+rect.width/2-W/2;l=Math.max(10,Math.min(l,innerWidth-W-10));
+ pop.style.left=l+"px";const h=pop.offsetHeight||160;let t=rect.bottom+8;if(t+h>innerHeight-8)t=Math.max(8,rect.top-h-8);pop.style.top=t+"px"}
+function local(w){const k=w.toLowerCase(),v=V.find(v=>v[1].toLowerCase()===k||v[1].toLowerCase()===k.replace(/(es|s|ed|ing)$/,""));return v?{ar:v[2],word:v[1],ex:v[3]}:null}
+function render(q,d,rect){const L=local(q.w);
+ let h=`<div class="trHd"><span class="trW">${esc(d&&d.lemma&&d.lemma.toLowerCase()!==q.w.toLowerCase()?q.w+" ← "+d.lemma:q.w)}</span>
+  <button class="trSp" data-trsay="${esc(q.w)}" aria-label="استمع">🔊</button>${d&&d.ipa?`<span class="trIpa">${esc(d.ipa)}</span>`:""}${d&&d.say_ar?`<span class="trIpa" style="direction:rtl">«${esc(d.say_ar)}»</span>`:""}
+  <button class="trX" aria-label="إغلاق">×</button></div>`;
+ if(d==="load")h+=`<p class="trAr" style="color:var(--mut);font-weight:600">${L?esc(L.ar)+" · ":""}جارٍ الترجمة في سياق الجملة...</p>`;
+ else if(d&&d.ar){h+=`<div class="trAr">${esc(d.ar)}${d.pos_ar?` <span class="mut" style="font-size:13px;font-weight:600">(${esc(d.pos_ar)})</span>`:""}</div>`;
+  if(d.expr&&d.expr.en)h+=`<div class="trEx"><span class="mut" style="font-size:13px">💡 هنا جزء من تعبير كامل:</span><b class="en">${esc(d.expr.en)} <button class="trSp" data-trsay="${esc(d.expr.en)}" aria-label="استمع">🔊</button></b><div style="font-weight:700">${esc(d.expr.ar||"")}</div>${d.expr.note_ar?`<div class="mut" style="font-size:13px">${esc(d.expr.note_ar)}</div>`:""}</div>`;
+  if(d.note_ar)h+=`<div class="mut" style="font-size:13px">${esc(d.note_ar)}</div>`;
+  if(d.sentence_ar)h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br>${esc(d.sentence_ar)}</div>`}
+ else if(L)h+=`<div class="trAr">${esc(L.ar)}</div>${d==="off"?`<div class="mut" style="font-size:13px">${sample?"":"الترجمة في سياق الجملة والتعابير تعمل عند تفعيل الذكاء الاصطناعي."}</div>`:""}`;
+ else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية تحتاج تفعيل الذكاء الاصطناعي (افتح الصفحة من claude.ai، أو أضف مفتاحك في «تقدّمي»)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
+ const sv=d&&d.ar?(d.expr&&d.expr.en?[d.expr.en,d.expr.ar]:[d.lemma||q.w,d.ar]):L?[L.word,L.ar]:null;
+ h+=`<div class="trBar">${d&&d.sentence_ar?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>⭐ احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
+ if(!pop){pop=document.createElement("div");pop.className="trPop";pop.setAttribute("role","dialog");document.body.append(pop)}
+ pop.innerHTML=h;place(rect);
+ pop.onclick=e=>{const b=e.target;if(b.closest(".trX"))return close();const s=b.closest("[data-trsay]");if(s)return say(s.dataset.trsay);
+  if(b.closest("[data-trsn]")){const n=pop.querySelector("#trSn");if(n)n.classList.toggle("hide");place(rect);return}
+  if(b.closest("[data-trsave]")&&sv){S.myWords=S.myWords||[];if(!S.myWords.some(w=>w[0].toLowerCase()===sv[0].toLowerCase())){S.myWords.push([sv[0],sv[1]||"",q.ctx||""]);syncMine();save();addXP(2)}
+   const bb=b.closest("[data-trsave]");bb.textContent="✓ محفوظة في «كلماتي»";bb.disabled=true}}}
+async function lookup(q,rect){close();sy=scrollY;
+ if(q.node&&q.e>q.s){try{const r=document.createRange();r.setStart(q.node,q.s);r.setEnd(q.node,q.e);hi=document.createElement("span");hi.className="trHi";r.surroundContents(hi)}catch(e){hi=null}}
+ const key=(q.w+"|"+q.ctx).toLowerCase();if(CACHE.has(key))return render(q,CACHE.get(key),rect);
+ if(!sample)return render(q,"off",rect);
+ render(q,"load",rect);const my=++req;
+ try{const d=await sample.json(`You are a pocket English→Arabic translator for an Egyptian adult learning English. He tapped: "${q.w}"
+Context sentence: "${q.ctx||q.w}"
+Translate the tapped text AS USED IN THIS CONTEXT. If the tapped word is part of a multi-word unit in this sentence (phrasal verb, idiom, collocation, fixed expression, e.g. "give up", "by the way", "make sense", "look forward to") whose meaning differs from word-by-word, return that whole unit exactly as it appears in the sentence.
+Return ONLY JSON: {"lemma": base form (e.g. "went"→"go"), "pos_ar": part of speech in Arabic (اسم/فعل/صفة/ظرف/حرف جر/عبارة...), "ipa": IPA, "say_ar": pronunciation in Arabic letters, "ar": short Arabic meaning in this context (1-4 words, clear Arabic that an Egyptian understands), "expr": null or {"en": the whole expression, "ar": its Arabic meaning, "note_ar": very short Arabic note or ""}, "note_ar": optional very short Arabic usage note or "", "sentence_ar": natural Arabic translation of the whole context sentence (or "" if the context is just the word)}`,{modelTier:"quick"});
+  if(!d||!d.ar)throw 0;CACHE.set(key,d);if(my===req&&pop)render(q,d,rect)}
+ catch(e){if(my===req&&pop)render(q,null,rect)}}
+function onTap(e){if(e.button)return;const t=e.target;if(!(t instanceof Element))return;
+ if(t.closest(".trPop"))return;
+ const sel=getSelection&&getSelection(),st=sel?String(sel).trim():"";
+ if(st&&st!==lastSel&&LAT.test(st)&&st.split(/\s+/).length<=14&&!t.closest("input,textarea")){lastSel=st;const r=sel.getRangeAt(0),rect=r.getBoundingClientRect();
+  let ctx=st;try{const n=r.startContainer;ctx=sentenceAround(blockOf(n),n,r.startOffset,st.length)}catch(_){}
+  return lookup({w:st.replace(/\s+/g," "),ctx},rect)}
+ if(st&&st===lastSel)return;lastSel=st;
+ if(t.closest(SKIP)||(typeof rOn!=="undefined"&&rOn&&t.closest("#stText"))){if(pop&&!t.closest(".trPop"))close();return}
+ const q=wordAt(e.clientX,e.clientY);if(!q){if(pop)close();return}
+ if(pop&&hi&&hi.contains(q.node))return close();
+ lookup(q,q.rect)}
+document.addEventListener("click",onTap);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+let sy=0;addEventListener("scroll",()=>{if(pop&&Math.abs(scrollY-sy)>60)close()},{passive:true});
+let selT=null;document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(()=>{const sel=getSelection(),st=sel?String(sel).trim():"";if(!st){lastSel="";return}if(st===lastSel||!LAT.test(st)||st.split(/\s+/).length>14||!sel.rangeCount)return;const a=sel.anchorNode&&(sel.anchorNode.nodeType===3?sel.anchorNode.parentElement:sel.anchorNode);if(!a||a.closest("input,textarea,.trPop,[contenteditable]"))return;lastSel=st;const r=sel.getRangeAt(0);let ctx=st;try{ctx=sentenceAround(blockOf(r.startContainer),r.startContainer,r.startOffset,st.length)}catch(_){}lookup({w:st.replace(/\s+/g," "),ctx},r.getBoundingClientRect())},650)});
+addEventListener("hashchange",close);
+setTimeout(()=>{try{if(!S.trTip){S.trTip=1;save();toast("جديد: اضغط على أي كلمة إنجليزية لترى معناها بالعربي 👆")}}catch(e){}},1500);
+})();
+
 }
 </script>
 </body>

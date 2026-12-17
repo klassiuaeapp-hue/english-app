@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="تطبيق مجاني لتعلّم الإنجليزية للناطقين بالعربية: خطة يومية، مكالمة صوتية للتدريب، قاموس، نطق، وتصحيح الكتابة. يشتغل على الموبايل والكمبيوتر.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إنجليزي">
 <title>طريقي إلى الإنجليزية</title>
 <meta name="theme-color" content="#0b5563">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,8 +103,8 @@ textarea{min-height:130px;direction:ltr;text-align:left}
 .heroTxt{flex:1}
 .xpbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.xpbar i{display:block;height:100%;background:var(--pri);border-radius:6px;transition:width .6s}
 :root[data-theme=dark] .xpbar i{background:#7fd0dc}
-.big{width:100%;font-size:21px;padding:18px;border-radius:18px;background:var(--acc);box-shadow:0 5px 0 #c9472b;margin-bottom:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.big small{font-size:14px;opacity:.9;font-weight:400}
+.big{width:100%;font-size:21px;padding:18px;border-radius:18px;background:#c93c1d;color:#fff;box-shadow:0 5px 0 #8f2a12;margin-bottom:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.big small{font-size:14px;opacity:1;font-weight:400;color:#fff}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #c9472b}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 .tile{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 var(--line)}
@@ -208,6 +217,7 @@ details summary{cursor:pointer;margin:6px 0}
 <h1>طريقي إلى الإنجليزية</h1>
 <button id="backBtn" class="backBtn hide" aria-label="رجوع">→ رجوع</button>
 <div class="hud" id="hud"></div>
+<button id="installBtn" class="ghost hide" style="padding:0 12px;height:36px">📲 ثبّت التطبيق</button>
 <nav id="nav">
 <a href="#play" data-v="play">الرئيسية</a>
 <a href="#call" data-v="call">📞 مكالمة</a>
@@ -239,7 +249,7 @@ details summary{cursor:pointer;margin:6px 0}
 </div>
 </div>
 <button class="tile callTile" data-go="call"><i class="mini">M</i><div><b>📞 كلّم مها الآن</b><br><span>مكالمة صوتية: تتكلم، ترد عليك بصوتها، وتصحح لك كل جملة</span></div></button>
-<button class="tile callTile" data-go="read" style="background:#c2410c;box-shadow:0 4px 0 #8a2e08"><i class="mini" style="background:#fff;color:#c2410c">📖</i><div><b>اقرأ قصة لمها</b><br><span style="color:#ffe7dc!important">اقرأ بصوتك، وكل كلمة تصير خضراء لو صح وحمراء لو خطأ</span></div></button>
+<button class="tile callTile" data-go="read" style="background:#c2410c;box-shadow:0 4px 0 #8a2e08"><i class="mini" style="background:#fff;color:#c2410c">📖</i><div><b>اقرأ قصة لمها</b><br><span style="color:#fff!important">اقرأ بصوتك، وكل كلمة تصير خضراء لو صح وحمراء لو خطأ</span></div></button>
 <div class="row" style="gap:10px;margin-bottom:12px"><button class="tile" data-go="levels" style="flex:1 1 150px"><b>🏅 مستواك: <span id="hLv"></span></b><span>اختبر نفسك وافتح المستوى التالي</span></button><button class="tile" data-go="dict" style="flex:1 1 150px"><b>📕 القاموس</b><span>عربي ↔ إنجليزي مع النطق</span></button><button class="tile" data-go="hw" style="flex:1 1 150px"><b>✍️ صحّح كتابتي</b><span>صوّر ورقتك بخط إيدك واعرف أخطاءك</span></button></div>
 <button id="goSession" class="big">▶ ابدأ جلسة اليوم <small>5 دقائق، 10 تحدّيات متنوعة</small></button>
 <div class="tiles">
@@ -516,10 +526,14 @@ details summary{cursor:pointer;margin:6px 0}
 <input type="date" id="start" style="width:auto;font:16px Manrope;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
 <button class="ghost" id="reset">إعادة ضبط التقدّم</button>
 </div>
-<p class="note" id="sync">التقدّم محفوظ في هذا المتصفح على هذا الجهاز.</p>
+<p class="note" id="sync">التقدّم محفوظ في هذا المتصفح على هذا الجهاز. لو مسحت بيانات المتصفح أو غيّرت الجهاز هيضيع، فاعمل نسخة احتياطية كل كام يوم.</p>
+<div class="row"><button id="bkOut">⬇️ تصدير نسخة احتياطية</button><button class="ghost" id="bkIn">⬆️ استيراد نسخة</button><input type="file" id="bkFile" accept="application/json,.json" class="hide"></div>
+<p class="note" id="bkState"></p>
 <h3>المدرّب الذكي (اختياري)</h3>
-<p class="mut" style="margin-top:0">المكالمة مع مها، التصحيح، القاموس الكامل، والقصص والنصوص الجديدة تحتاج مفتاح Claude API. تحصل عليه من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (مدفوع حسب الاستخدام). المفتاح يُحفظ في هذا المتصفح فقط ولا يُرسل إلا إلى Anthropic. كل الباقي يعمل بدونه.</p>
-<div class="row"><input type="password" id="apiKey" placeholder="sk-ant-..." dir="ltr" autocomplete="off" style="flex:1 1 220px"><button id="apiSave">حفظ</button><button class="ghost" id="apiDel">حذف</button></div>
+<p class="mut" style="margin-top:0">المكالمة مع مها، التصحيح، القاموس الكامل، والقصص الجديدة محتاجة مفتاح ذكاء اصطناعي. كل الباقي يشتغل من غيره.</p>
+<p class="mut"><b>مجاني:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (بيبدأ بـ AIza، له حد يومي للاستخدام المجاني). <b>مدفوع:</b> مفتاح Claude من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (بيبدأ بـ sk-ant-). التطبيق بيعرف نوع المفتاح لوحده، والمفتاح بيتبعت بس لـ Google أو Anthropic.</p>
+<div class="row"><input type="password" id="apiKey" placeholder="AIza... أو sk-ant-..." dir="ltr" autocomplete="off" style="flex:1 1 220px"><button id="apiSave">حفظ</button><button class="ghost" id="apiDel">حذف</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apiRemember" style="width:auto;height:auto"> افتكر المفتاح على الجهاز ده (من غيرها بيتمسح لما تقفل التطبيق، وده أأمن)</label>
 <p class="note" id="apiState"></p>
 </section>
 </main>
@@ -631,7 +645,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayNum=s=>{const[a,b,c]=s.split("-").map(Number);return Math.round(new Date(a,b-1,c)/864e5)};
 const KEY="eng15-v1";
-const NOAI="هذه الميزة تحتاج مفتاح Claude API. أضفه من تبويب «تقدّمي» ← المدرّب الذكي.";
+const NOAI="هذه الميزة تحتاج مفتاح الذكاء الاصطناعي. أضفه من تبويب «تقدّمي» ← المدرّب الذكي.";
 let S={start:today(),tasks:{},cards:{},scores:[],tests:[]};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -641,13 +655,26 @@ let sel=curDay();
 /* ===== standalone capabilities: AI (optional API key) + browser speech recognition ===== */
 const AK="eng15-apikey";
 const b64img=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok({type:"image",source:{type:"base64",media_type:b.type||"image/jpeg",data:String(f.result).split(",")[1]}});f.onerror=no;f.readAsDataURL(b)});
-function mkSample(){let k="";try{k=localStorage.getItem(AK)||""}catch(e){}if(!k)return null;
- return{json:async(prompt,o)=>{o=o||{};
-  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-   body:JSON.stringify({model:o.modelTier==="quick"?"claude-haiku-5-5":"claude-sonnet-5-5",max_tokens:o.images?4096:2048,messages:[{role:"user",content:o.images?[...(await Promise.all(o.images.map(b64img))),{type:"text",text:prompt+"\n\nRespond with the JSON object only, no other text."}]:prompt+"\n\nRespond with the JSON object only, no other text."}]})});
-  if(r.status===429){const e=new Error("rate");e.code="rate_limited";throw e}
-  if(!r.ok){const e=new Error("http "+r.status);e.code=r.status===401?"bad_key":"http";throw e}
-  const d=await r.json(),t=(d.content||[]).map(c=>c.text||"").join(""),m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}}}
+function getKey(){let k="";try{k=sessionStorage.getItem(AK)||localStorage.getItem(AK)||""}catch(e){}return k}
+function keyKind(k){return /^AIza/.test(k)?"gemini":"claude"}
+async function aiFail(r,gem){if(r.status===429){const e=new Error("rate");e.code="rate_limited";throw e}
+ let msg="";try{msg=await r.text()}catch(_){}
+ const bad=r.status===401||r.status===403||(gem&&r.status===400&&/API[_ ]?key/i.test(msg));
+ const e=new Error("http "+r.status);e.code=bad?"bad_key":"http";throw e}
+function mkSample(){const k=getKey();if(!k)return null;
+ return{json:async(prompt,o)=>{o=o||{};const P=prompt+"\n\nRespond with the JSON object only, no other text.";
+  const imgs=o.images?await Promise.all(o.images.map(b64img)):[];let t="";
+  if(keyKind(k)==="gemini"){
+   const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:o.images?8192:4096}});
+   let r;for(const m of["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});if(r.status!==404)break}
+   if(!r.ok)await aiFail(r,true);
+   const d=await r.json();t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("")
+  }else{
+   const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:o.modelTier==="quick"?"claude-haiku-5-5":"claude-sonnet-5-5",max_tokens:o.images?4096:2048,messages:[{role:"user",content:o.images?[...imgs,{type:"text",text:P}]:P}]})});
+   if(!r.ok)await aiFail(r,false);
+   const d=await r.json();t=(d.content||[]).map(c=>c.text||"").join("")}
+  const m=t.match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:t)}}}
 let sample=mkSample(),dict=null;
 const tts=null;
 let micT=null;
@@ -896,16 +923,16 @@ Return ONLY JSON: {"title": string, "text": string, "questions": [{"q": string, 
 
 /* dictation helper */
 function hookMic(btn,target,isArea){let on=false,base="";
- btn.onclick=()=>{if(!dict)return;if(on){dict.stop().catch(()=>{});return}
+ btn.onclick=()=>{if(!dict){toast("متصفحك مش بيدعم التعرّف على الصوت. جرّب Chrome أو Edge، أو اكتب بإيدك.");return}if(on){dict.stop().catch(()=>{});return}
   base=target.value?target.value.trim()+" ":"";
   micT={partial:t=>{target.value=base+t},final:t=>{base+=t+" ";target.value=base},state:st=>{on=st==="listening";btn.textContent=on?"⏹ إيقاف":(isArea?"🎤 تحدّث":"🎤");btn.classList.toggle("acc",on)}};
-  dict.start().catch(e=>{if(e&&e.code==="not_granted")btn.classList.add("hide")})}}
+  dict.start().catch(e=>{if(e&&e.code==="not_granted"){btn.classList.add("hide");toast("اسمح بالميكروفون من إعدادات المتصفح، أو اكتب بإيدك.")}else toast("تعذّر تشغيل الميكروفون، جرّب تاني أو اكتب بإيدك.")})}}
 
 /* chat */
 const MODES={story:"the narrator and all the characters of an interactive story. The learner is the hero: an Arabic-speaking teacher who has just arrived in London to start a job teaching Islamic Education at an international school. Each turn, describe the scene in 2-3 vivid sentences (airport, taxi, finding a flat, meeting the principal, first lesson, a parent, a staff party...), have a character speak to the learner, and end with a situation the learner must respond to in English. Move the story forward each turn, adding small surprises.",interview:"a school principal interviewing the learner for a job as an Islamic Education teacher at an international school where lessons are taught in English. Ask one realistic interview question at a time, including follow-ups, teaching scenarios and questions about explaining Islamic concepts to students.",general:"an HR manager interviewing the learner for a professional job. Ask one common interview question at a time with natural follow-ups.",small:"a friendly new colleague chatting at work during a coffee break. Keep it casual and ask about the learner.",meeting:"a team leader running a short work meeting about planning a school event. Ask the learner for opinions and updates, and sometimes disagree politely.",parent:"a parent meeting the learner, who is their child's Islamic Education teacher, to discuss the child's progress and some concerns."};
 let conv=[];
 function renderChat(){$("chat").innerHTML=conv.map(m=>m.r==="ai"?`<div class="msg ai"><div class="en">${esc(m.t)}</div><button class="spk" data-say="${esc(m.t)}" aria-label="استمع">🔊</button>${m.fix?`<div class="fix">✍️ ${esc(m.note||"")}${m.fixed?`<div class="en">${esc(m.fixed)}</div>`:""}</div>`:""}</div>`:`<div class="msg me en">${esc(m.t)}</div>`).join("")||`<p class="mut">اضغط «ابدأ من جديد» لتبدأ المحادثة.</p>`;$("chat").scrollTop=1e6}
-async function turn(){if(!sample){conv.push({r:"ai",t:"AI chat needs a Claude API key. Add it in the «تقدّمي» tab."});renderChat();return}
+async function turn(){if(!sample){conv.push({r:"ai",t:"AI chat needs an AI key (free Gemini or Claude). Add it in the «تقدّمي» tab."});renderChat();return}
  $("csend").disabled=true;$("startChat").disabled=true;conv.push({r:"ai",t:"..."});renderChat();
  const tr=conv.slice(0,-1).map(m=>(m.r==="ai"?"Coach: ":"Learner: ")+m.t).join("\n");
  try{const r=await sample.json(`Role-play for English practice. You play ${MODES[$("mode").value]}
@@ -953,14 +980,30 @@ function renderProgress(){const dd=buildPlan().filter(p=>dayDone(p.i)).length;
  const known=Object.values(S.cards).filter(c=>c.b>=3).length,sc=S.scores,avg=sc.length?(sc.reduce((a,b)=>a+b.s,0)/sc.length).toFixed(1):"–",lt=S.tests[S.tests.length-1];
  $("stats").innerHTML=[["أيام مكتملة",dd+"/"+plen()],["كلمات ثابتة",known+"/"+V.length],["متوسط التحدّث",avg],["آخر اختبار",lt?lt.s+"/12":"–"],["فهم المسموع والمقروء",S.lr&&S.lr.length?Math.round(100*S.lr.reduce((a,b)=>a+b.s,0)/S.lr.reduce((a,b)=>a+b.n,0))+"%":"–"],["جمل إملاء",S.dict||0]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join("");
  $("bars").innerHTML=sc.length?sc.slice(-10).map(s=>`<div class="bar"><span class="en">${esc(s.d.slice(5))}</span><i style="width:${s.s*9}%"></i><b>${s.s}</b></div>`).join(""):`<p class="mut">لا توجد درجات بعد. ابدأ من تبويب «تحدّث».</p>`;
- $("start").value=S.start;apiShow()}
+ $("start").value=S.start;apiShow();bkShow()}
 $("start").onchange=e=>{if(e.target.value){S.start=e.target.value;PC=null;save();sel=curDay();renderToday()}};
 let rs=0;$("reset").onclick=()=>{if(!rs){rs=1;$("reset").textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{rs=0;$("reset").textContent="إعادة ضبط التقدّم"},4000);return}
  S={start:today(),tasks:{},cards:{},scores:[],tests:[],xp:0,days:{},badges:[]};hud();save();rs=0;$("reset").textContent="إعادة ضبط التقدّم";sel=1;renderToday();renderProgress();nextCard()};
-function apiShow(){let k="";try{k=localStorage.getItem(AK)||""}catch(e){}$("apiState").textContent=k?"✓ المفتاح محفوظ (ينتهي بـ "+k.slice(-4)+"). المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
- $("aiNote").textContent=sample?"":"التصحيح الذكي يحتاج مفتاح Claude API من تبويب «تقدّمي»."}
-$("apiSave").onclick=()=>{const k=$("apiKey").value.trim();if(!k)return;try{localStorage.setItem(AK,k)}catch(e){}$("apiKey").value="";sample=mkSample();apiShow();toast("تم حفظ المفتاح")};
-$("apiDel").onclick=()=>{try{localStorage.removeItem(AK)}catch(e){}sample=null;apiShow()};
+function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getItem(AK)}catch(e){}$("apiRemember").checked=kept;$("apiState").textContent=k?"✓ مفتاح "+(keyKind(k)==="gemini"?"Gemini (مجاني)":"Claude")+" ينتهي بـ "+k.slice(-4)+(kept?"، محفوظ على الجهاز ده.":"، لحد ما تقفل التطبيق.")+" المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
+ $("aiNote").textContent=sample?"":"التصحيح الذكي يحتاج مفتاح الذكاء الاصطناعي من تبويب «تقدّمي»."}
+$("apiSave").onclick=()=>{const k=$("apiKey").value.trim();if(!k)return;try{sessionStorage.setItem(AK,k);if($("apiRemember").checked)localStorage.setItem(AK,k);else localStorage.removeItem(AK)}catch(e){}$("apiKey").value="";sample=mkSample();apiShow();toast("تم حفظ المفتاح")};
+$("apiDel").onclick=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}sample=null;apiShow()};
+$("apiRemember").onchange=e=>{const k=getKey();if(!k)return;try{if(e.target.checked)localStorage.setItem(AK,k);else{localStorage.removeItem(AK);sessionStorage.setItem(AK,k)}}catch(_){}apiShow()};
+/* ===== backup ===== */
+function bkShow(){$("bkState").textContent=S.lastBackup?"آخر نسخة احتياطية: "+S.lastBackup:"لسه ما عملتش نسخة احتياطية."}
+$("bkOut").onclick=()=>{S.lastBackup=today();save();const b=new Blob([JSON.stringify({app:"eng15",v:1,at:new Date().toISOString(),data:S})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="english-progress-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);bkShow();toast("اتحفظت النسخة الاحتياطية")};
+$("bkIn").onclick=()=>$("bkFile").click();
+$("bkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{if(f.size>5e6)throw 0;const raw=await f.text();if(/<\s*[a-z!\/]/i.test(raw))throw 0;const x=JSON.parse(raw);const d=x&&x.app==="eng15"?x.data:x;
+  if(!d||typeof d!=="object"||Array.isArray(d)||typeof d.start!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d.start))throw 0;
+  if(!confirm("هيتم استبدال تقدّمك الحالي بالنسخة دي. متأكد؟"))return;localStorage.setItem(KEY,JSON.stringify(d));location.reload()}
+ catch(_){toast("الملف ده مش نسخة احتياطية صالحة")}};
+/* ===== install as app (PWA) ===== */
+let instEv=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("installBtn").classList.remove("hide")});
+$("installBtn").onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$("installBtn").classList.add("hide")};
+window.addEventListener("appinstalled",()=>{$("installBtn").classList.add("hide");toast("اتثبّت التطبيق 🎉")});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ===== gamification ===== */
 const TITLES=["مبتدئ واعد","متعلّم نشيط","متحدّث واثق","محاور ماهر","محترف صاعد","محترف","خبير","أسطورة"];
@@ -1104,7 +1147,7 @@ async function speakAs(t,pp){if(!t||micOn||rOn)return;const my=++spkId,p=pp||P()
   let done=false;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
   const iv=setInterval(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)fin()},400);setTimeout(fin,t.length*150+3000)}catch(e){res()}});
  if(my===spkId&&!micOn)cstate("دورك، اضغط 🎤 وتكلم","")}
-async function aiTurn(){if(!sample){cstate("المكالمة تحتاج مفتاح Claude API، أضفه من تبويب «تقدّمي»","");return}
+async function aiTurn(){if(!sample){cstate("المكالمة تحتاج مفتاح الذكاء الاصطناعي، أضفه من تبويب «تقدّمي»","");return}
  busy=true;$("talkBtn").disabled=true;cstate(P().ar+(P().f?" تفكّر...":" يفكّر..."),"think");
  const p=P(),t=T(),tr=CL.map(m=>(m.r==="ai"?p.n+": ":"Learner: ")+m.t).join("\n");
  try{const r=await sample.json(`You are on a VOICE call, speaking English with a learner. You are ${p.p}
@@ -1403,7 +1446,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 /* ===== handwriting upload + QR ===== */
 const HW_URL="https://klassiuaeapp-hue.github.io/english-app/#hw";
 function drawQR(){const box=$("hwQr");if(!box||box.dataset.done)return;try{const q=qrcode(0,"M");q.addData(HW_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:false});box.dataset.done=1}catch(e){box.textContent=""}
- $("hwQrTip").innerHTML="افتح كاميرا الموبايل ووجّهها على الكود، هتفتح لك صفحة الرفع على طول. أول مرة على الموبايل حط مفتاح Claude API من تبويب «تقدّمي» علشان التصحيح يشتغل."+`<br><span class="en" dir="ltr" style="font-size:12px;word-break:break-all">${esc(HW_URL)}</span>`}
+ $("hwQrTip").innerHTML="افتح كاميرا الموبايل ووجّهها على الكود، هتفتح لك صفحة الرفع على طول. أول مرة على الموبايل حط مفتاح الذكاء الاصطناعي من تبويب «تقدّمي» علشان التصحيح يشتغل."+`<br><span class="en" dir="ltr" style="font-size:12px;word-break:break-all">${esc(HW_URL)}</span>`}
 function hwShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error("img")),"image/jpeg",.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
 function hwView(r,box){const er=Array.isArray(r.errors)?r.errors:[];
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>النتيجة</b><span class="score">${esc(r.score??"-")}/10</span></div>

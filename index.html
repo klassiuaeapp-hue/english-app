@@ -531,9 +531,9 @@ details summary{cursor:pointer;margin:6px 0}
 <p class="note" id="bkState"></p>
 <h3>المدرّب الذكي (اختياري)</h3>
 <p class="mut" style="margin-top:0">المكالمة مع مها، التصحيح، القاموس الكامل، والقصص الجديدة محتاجة مفتاح ذكاء اصطناعي. كل الباقي يشتغل من غيره.</p>
-<p class="mut"><b>مجاني:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (بيبدأ بـ AIza، له حد يومي للاستخدام المجاني). <b>مدفوع:</b> مفتاح Claude من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (بيبدأ بـ sk-ant-). التطبيق بيعرف نوع المفتاح لوحده، والمفتاح بيتبعت بس لـ Google أو Anthropic.</p>
-<div class="row"><input type="password" id="apiKey" placeholder="AIza... أو sk-ant-..." dir="ltr" autocomplete="off" style="flex:1 1 220px"><button id="apiSave">حفظ</button><button class="ghost" id="apiDel">حذف</button></div>
-<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apiRemember" style="width:auto;height:auto"> افتكر المفتاح على الجهاز ده (من غيرها بيتمسح لما تقفل التطبيق، وده أأمن)</label>
+<p class="mut"><b>مجاني:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (بيبدأ بـ AIza أو AQ.، له حد يومي للاستخدام المجاني). <b>مدفوع:</b> مفتاح Claude من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (بيبدأ بـ sk-ant-). التطبيق بيعرف نوع المفتاح لوحده، والمفتاح بيتبعت بس لـ Google أو Anthropic.</p>
+<div class="row"><input type="password" id="apiKey" placeholder="مفتاح Gemini (AIza… أو AQ.…) أو Claude (sk-ant-…)" dir="ltr" autocomplete="off" style="flex:1 1 220px"><button id="apiSave">حفظ</button><button class="ghost" id="apiDel">حذف</button></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apiRemember" checked style="width:auto;height:auto"> افتكر المفتاح على الجهاز ده (لو شلت العلامة، المفتاح بيتمسح لما تقفل النافذة)</label>
 <p class="note" id="apiState"></p>
 </section>
 </main>
@@ -656,7 +656,7 @@ let sel=curDay();
 const AK="eng15-apikey";
 const b64img=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok({type:"image",source:{type:"base64",media_type:b.type||"image/jpeg",data:String(f.result).split(",")[1]}});f.onerror=no;f.readAsDataURL(b)});
 function getKey(){let k="";try{k=sessionStorage.getItem(AK)||localStorage.getItem(AK)||""}catch(e){}return k}
-function keyKind(k){return /^AIza/.test(k)?"gemini":"claude"}
+function keyKind(k){return /^sk-ant-/.test(k)?"claude":"gemini"}
 async function aiFail(r,gem){if(r.status===429){const e=new Error("rate");e.code="rate_limited";throw e}
  let msg="";try{msg=await r.text()}catch(_){}
  const bad=r.status===401||r.status===403||(gem&&r.status===400&&/API[_ ]?key/i.test(msg));
@@ -984,7 +984,7 @@ function renderProgress(){const dd=buildPlan().filter(p=>dayDone(p.i)).length;
 $("start").onchange=e=>{if(e.target.value){S.start=e.target.value;PC=null;save();sel=curDay();renderToday()}};
 let rs=0;$("reset").onclick=()=>{if(!rs){rs=1;$("reset").textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{rs=0;$("reset").textContent="إعادة ضبط التقدّم"},4000);return}
  S={start:today(),tasks:{},cards:{},scores:[],tests:[],xp:0,days:{},badges:[]};hud();save();rs=0;$("reset").textContent="إعادة ضبط التقدّم";sel=1;renderToday();renderProgress();nextCard()};
-function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getItem(AK)}catch(e){}$("apiRemember").checked=kept;$("apiState").textContent=k?"✓ مفتاح "+(keyKind(k)==="gemini"?"Gemini (مجاني)":"Claude")+" ينتهي بـ "+k.slice(-4)+(kept?"، محفوظ على الجهاز ده.":"، لحد ما تقفل التطبيق.")+" المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
+function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getItem(AK)}catch(e){}if(k)$("apiRemember").checked=kept;$("apiState").textContent=k?"✓ مفتاح "+(keyKind(k)==="gemini"?"Gemini (مجاني)":"Claude")+" ينتهي بـ "+k.slice(-4)+(kept?"، محفوظ على الجهاز ده.":"، لحد ما تقفل التطبيق.")+" المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
  $("aiNote").textContent=sample?"":"التصحيح الذكي يحتاج مفتاح الذكاء الاصطناعي من تبويب «تقدّمي»."}
 $("apiSave").onclick=()=>{const k=$("apiKey").value.trim();if(!k)return;try{sessionStorage.setItem(AK,k);if($("apiRemember").checked)localStorage.setItem(AK,k);else localStorage.removeItem(AK)}catch(e){}$("apiKey").value="";sample=mkSample();apiShow();toast("تم حفظ المفتاح")};
 $("apiDel").onclick=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}sample=null;apiShow()};
@@ -1520,7 +1520,7 @@ function render(q,d,rect){const L=local(q.w);
   if(d.note_ar)h+=`<div class="mut" style="font-size:13px">${esc(d.note_ar)}</div>`;
   if(d.sentence_ar)h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br>${esc(d.sentence_ar)}</div>`}
  else if(L)h+=`<div class="trAr">${esc(L.ar)}</div>${d==="off"?`<div class="mut" style="font-size:13px">${sample?"":"الترجمة في سياق الجملة والتعابير تعمل عند تفعيل الذكاء الاصطناعي."}</div>`:""}`;
- else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية تحتاج تفعيل الذكاء الاصطناعي (افتح الصفحة من claude.ai، أو أضف مفتاحك في «تقدّمي»)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
+ else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية محتاجة مفتاح ذكاء اصطناعي. حطّه من تبويب «تقدّمي» ← المدرّب الذكي (مفتاح Gemini مجاني)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
  const sv=d&&d.ar?(d.expr&&d.expr.en?[d.expr.en,d.expr.ar]:[d.lemma||q.w,d.ar]):L?[L.word,L.ar]:null;
  h+=`<div class="trBar">${d&&d.sentence_ar?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>⭐ احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
  if(!pop){pop=document.createElement("div");pop.className="trPop";pop.setAttribute("role","dialog");document.body.append(pop)}

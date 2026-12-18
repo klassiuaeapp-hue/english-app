@@ -1,5 +1,5 @@
 /* Offline support: app files are cached; the page itself is fetched fresh when online. AI calls are never cached. */
-const CACHE = "eng15-v2";
+const CACHE = "eng15-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

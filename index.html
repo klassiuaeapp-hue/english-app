@@ -534,6 +534,8 @@ details summary{cursor:pointer;margin:6px 0}
 <p class="mut"><b>مجاني:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (بيبدأ بـ AIza أو AQ.، له حد يومي للاستخدام المجاني). <b>مدفوع:</b> مفتاح Claude من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (بيبدأ بـ sk-ant-). التطبيق بيعرف نوع المفتاح لوحده، والمفتاح بيتبعت بس لـ Google أو Anthropic.</p>
 <div class="row"><input type="password" id="apiKey" placeholder="مفتاح Gemini (AIza… أو AQ.…) أو Claude (sk-ant-…)" dir="ltr" autocomplete="off" style="flex:1 1 220px"><button id="apiSave">حفظ</button><button class="ghost" id="apiDel">حذف</button></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="apiRemember" checked style="width:auto;height:auto"> افتكر المفتاح على الجهاز ده (لو شلت العلامة، المفتاح بيتمسح لما تقفل النافذة)</label>
+<div class="row"><button class="ghost" id="apiTest">🧪 جرّب المفتاح</button></div>
+<p class="note" id="apiTestOut" dir="auto" style="white-space:pre-wrap;word-break:break-word"></p>
 <p class="note" id="apiState"></p>
 </section>
 </main>
@@ -657,16 +659,20 @@ const AK="eng15-apikey";
 const b64img=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok({type:"image",source:{type:"base64",media_type:b.type||"image/jpeg",data:String(f.result).split(",")[1]}});f.onerror=no;f.readAsDataURL(b)});
 function getKey(){let k="";try{k=sessionStorage.getItem(AK)||localStorage.getItem(AK)||""}catch(e){}return k}
 function keyKind(k){return /^sk-ant-/.test(k)?"claude":"gemini"}
-async function aiFail(r,gem){if(r.status===429){const e=new Error("rate");e.code="rate_limited";throw e}
- let msg="";try{msg=await r.text()}catch(_){}
+async function aiFail(r,gem){let msg="";try{msg=await r.text()}catch(_){}
+ let det=msg;try{const j=JSON.parse(msg);det=(j.error&&(j.error.status?j.error.status+": ":"")+(j.error.message||""))||msg}catch(_){}
+ if(r.status===429){const e=new Error("rate");e.code="rate_limited";e.detail=String(det).slice(0,300);throw e}
  const bad=r.status===401||r.status===403||(gem&&r.status===400&&/API[_ ]?key/i.test(msg));
- const e=new Error("http "+r.status);e.code=bad?"bad_key":"http";throw e}
+ const e=new Error("http "+r.status);e.code=bad?"bad_key":"http";e.detail="HTTP "+r.status+" "+String(det).slice(0,300);throw e}
 function mkSample(){const k=getKey();if(!k)return null;
  return{json:async(prompt,o)=>{o=o||{};const P=prompt+"\n\nRespond with the JSON object only, no other text.";
   const imgs=o.images?await Promise.all(o.images.map(b64img)):[];let t="";
   if(keyKind(k)==="gemini"){
    const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:o.images?8192:4096}});
-   let r;for(const m of["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});if(r.status!==404)break}
+   const G="https://generativelanguage.googleapis.com/v1beta/models/";let r;
+   for(const m of["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch(G+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});
+    if(r.status===401||r.status===403)r=await fetch(G+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},body});
+    if(r.status!==404)break}
    if(!r.ok)await aiFail(r,true);
    const d=await r.json();t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("")
   }else{
@@ -988,6 +994,11 @@ function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getIt
  $("aiNote").textContent=sample?"":"التصحيح الذكي يحتاج مفتاح الذكاء الاصطناعي من تبويب «تقدّمي»."}
 $("apiSave").onclick=()=>{const k=$("apiKey").value.trim();if(!k)return;try{sessionStorage.setItem(AK,k);if($("apiRemember").checked)localStorage.setItem(AK,k);else localStorage.removeItem(AK)}catch(e){}$("apiKey").value="";sample=mkSample();apiShow();toast("تم حفظ المفتاح")};
 $("apiDel").onclick=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}sample=null;apiShow()};
+$("apiTest").onclick=async()=>{const o=$("apiTestOut"),b=$("apiTest");sample=mkSample();if(!sample){o.textContent="مفيش مفتاح محفوظ. الصقه فوق ودوس «حفظ» الأول.";return}
+ b.disabled=true;o.textContent="بجرّب المفتاح…";const t0=Date.now();
+ try{const r=await sample.json('Reply with exactly this JSON: {"ok":true,"word":"مرحبا"}');o.textContent="✅ المفتاح شغّال ("+((Date.now()-t0)/1000).toFixed(1)+" ثانية). المدرّب الذكي جاهز."}
+ catch(e){o.textContent="❌ "+(e&&e.code==="bad_key"?"جوجل رفضت المفتاح.":e&&e.code==="rate_limited"?"وصلت للحد المجاني مؤقتًا.":"حصل خطأ.")+"\nالتفاصيل: "+((e&&(e.detail||e.message))||e)}
+ b.disabled=false};
 $("apiRemember").onchange=e=>{const k=getKey();if(!k)return;try{if(e.target.checked)localStorage.setItem(AK,k);else{localStorage.removeItem(AK);sessionStorage.setItem(AK,k)}}catch(_){}apiShow()};
 /* ===== backup ===== */
 function bkShow(){$("bkState").textContent=S.lastBackup?"آخر نسخة احتياطية: "+S.lastBackup:"لسه ما عملتش نسخة احتياطية."}

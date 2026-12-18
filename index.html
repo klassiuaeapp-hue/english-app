@@ -668,9 +668,9 @@ function mkSample(){const k=getKey();if(!k)return null;
  return{json:async(prompt,o)=>{o=o||{};const P=prompt+"\n\nRespond with the JSON object only, no other text.";
   const imgs=o.images?await Promise.all(o.images.map(b64img)):[];let t="";
   if(keyKind(k)==="gemini"){
-   const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:16384,thinkingConfig:{thinkingLevel:"low"}}});
+   const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:o.modelTier==="quick"?2048:16384,thinkingConfig:{thinkingLevel:o.modelTier==="quick"?"minimal":"low"}}});
    const G="https://generativelanguage.googleapis.com/v1beta/models/";let r;
-   for(const m of["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch(G+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});
+   for(const m of o.modelTier==="quick"?["gemini-3.1-flash-lite","gemini-flash-latest"]:["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch(G+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});
     if(r.status===401||r.status===403)r=await fetch(G+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},body});
     if(r.status!==404)break}
    if(!r.ok)await aiFail(r,true);
@@ -1530,27 +1530,34 @@ function render(q,d,rect){const L=local(q.w);
  else if(d&&d.ar){h+=`<div class="trAr">${esc(d.ar)}${d.pos_ar?` <span class="mut" style="font-size:13px;font-weight:600">(${esc(d.pos_ar)})</span>`:""}</div>`;
   if(d.expr&&d.expr.en)h+=`<div class="trEx"><span class="mut" style="font-size:13px">💡 هنا جزء من تعبير كامل:</span><b class="en">${esc(d.expr.en)} <button class="trSp" data-trsay="${esc(d.expr.en)}" aria-label="استمع">🔊</button></b><div style="font-weight:700">${esc(d.expr.ar||"")}</div>${d.expr.note_ar?`<div class="mut" style="font-size:13px">${esc(d.expr.note_ar)}</div>`:""}</div>`;
   if(d.note_ar)h+=`<div class="mut" style="font-size:13px">${esc(d.note_ar)}</div>`;
-  if(d.sentence_ar)h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br>${esc(d.sentence_ar)}</div>`}
+  if(q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase())h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br><span id="trSnT">${d.sentence_ar?esc(d.sentence_ar):"جارٍ ترجمة الجملة..."}</span></div>`}
  else if(L)h+=`<div class="trAr">${esc(L.ar)}</div>${d==="off"?`<div class="mut" style="font-size:13px">${sample?"":"الترجمة في سياق الجملة والتعابير تعمل عند تفعيل الذكاء الاصطناعي."}</div>`:""}`;
  else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية محتاجة مفتاح ذكاء اصطناعي. حطّه من تبويب «تقدّمي» ← المدرّب الذكي (مفتاح Gemini مجاني)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
  const sv=d&&d.ar?(d.expr&&d.expr.en?[d.expr.en,d.expr.ar]:[d.lemma||q.w,d.ar]):L?[L.word,L.ar]:null;
- h+=`<div class="trBar">${d&&d.sentence_ar?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>⭐ احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
+ h+=`<div class="trBar">${d&&d.ar&&q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase()?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>⭐ احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
  if(!pop){pop=document.createElement("div");pop.className="trPop";pop.setAttribute("role","dialog");document.body.append(pop)}
  pop.innerHTML=h;place(rect);
  pop.onclick=e=>{const b=e.target;if(b.closest(".trX"))return close();const s=b.closest("[data-trsay]");if(s)return say(s.dataset.trsay);
-  if(b.closest("[data-trsn]")){const n=pop.querySelector("#trSn");if(n)n.classList.toggle("hide");place(rect);return}
+  if(b.closest("[data-trsn]")){const n=pop.querySelector("#trSn");if(!n)return;n.classList.toggle("hide");place(rect);
+   if(!d.sentence_ar&&!n.dataset.busy&&sample){n.dataset.busy=1;sample.json(`Translate this English sentence into natural, clear Arabic that an Egyptian adult understands: "${q.ctx}"\nReturn ONLY JSON: {"ar": the Arabic translation}`,{modelTier:"quick"})
+    .then(r=>{if(r&&r.ar){d.sentence_ar=String(r.ar);const k=(q.w+"|"+q.ctx).toLowerCase();trKeep(k,d);const t=pop&&pop.querySelector("#trSnT");if(t){t.textContent=d.sentence_ar;place(rect)}}else throw 0})
+    .catch(()=>{const t=pop&&pop.querySelector("#trSnT");if(t)t.textContent="تعذّرت ترجمة الجملة، اضغط تاني.";delete n.dataset.busy})}
+   return}
   if(b.closest("[data-trsave]")&&sv){S.myWords=S.myWords||[];if(!S.myWords.some(w=>w[0].toLowerCase()===sv[0].toLowerCase())){S.myWords.push([sv[0],sv[1]||"",q.ctx||""]);syncMine();save();addXP(2)}
    const bb=b.closest("[data-trsave]");bb.textContent="✓ محفوظة في «كلماتي»";bb.disabled=true}}}
+let TRC={};try{TRC=JSON.parse(localStorage.getItem("eng15-tr")||"{}")||{}}catch(_){TRC={}}
+function trKeep(k,d){TRC[k]=d;const ks=Object.keys(TRC);if(ks.length>400)ks.slice(0,ks.length-400).forEach(x=>delete TRC[x]);try{localStorage.setItem("eng15-tr",JSON.stringify(TRC))}catch(_){}}
 async function lookup(q,rect){close();sy=scrollY;
  if(q.node&&q.e>q.s){try{const r=document.createRange();r.setStart(q.node,q.s);r.setEnd(q.node,q.e);hi=document.createElement("span");hi.className="trHi";r.surroundContents(hi)}catch(e){hi=null}}
  const key=(q.w+"|"+q.ctx).toLowerCase();if(CACHE.has(key))return render(q,CACHE.get(key),rect);
+ if(TRC[key]){CACHE.set(key,TRC[key]);return render(q,TRC[key],rect)}
  if(!sample)return render(q,"off",rect);
  render(q,"load",rect);const my=++req;
  try{const d=await sample.json(`You are a pocket English→Arabic translator for an Egyptian adult learning English. He tapped: "${q.w}"
 Context sentence: "${q.ctx||q.w}"
 Translate the tapped text AS USED IN THIS CONTEXT. If the tapped word is part of a multi-word unit in this sentence (phrasal verb, idiom, collocation, fixed expression, e.g. "give up", "by the way", "make sense", "look forward to") whose meaning differs from word-by-word, return that whole unit exactly as it appears in the sentence.
-Return ONLY JSON: {"lemma": base form (e.g. "went"→"go"), "pos_ar": part of speech in Arabic (اسم/فعل/صفة/ظرف/حرف جر/عبارة...), "ipa": IPA, "say_ar": pronunciation in Arabic letters, "ar": short Arabic meaning in this context (1-4 words, clear Arabic that an Egyptian understands), "expr": null or {"en": the whole expression, "ar": its Arabic meaning, "note_ar": very short Arabic note or ""}, "note_ar": optional very short Arabic usage note or "", "sentence_ar": natural Arabic translation of the whole context sentence (or "" if the context is just the word)}`,{modelTier:"quick"});
-  if(!d||!d.ar)throw 0;CACHE.set(key,d);if(my===req&&pop)render(q,d,rect)}
+Return ONLY JSON: {"lemma": base form (e.g. "went"→"go"), "pos_ar": part of speech in Arabic (اسم/فعل/صفة/ظرف/حرف جر/عبارة...), "ipa": IPA, "say_ar": pronunciation in Arabic letters, "ar": short Arabic meaning in this context (1-4 words, clear Arabic that an Egyptian understands), "expr": null or {"en": the whole expression, "ar": its Arabic meaning, "note_ar": very short Arabic note or ""}, "note_ar": optional very short Arabic usage note or ""}`,{modelTier:"quick"});
+  if(!d||!d.ar)throw 0;CACHE.set(key,d);trKeep(key,d);if(my===req&&pop)render(q,d,rect)}
  catch(e){if(my===req&&pop)render(q,null,rect)}}
 function onTap(e){if(e.button)return;const t=e.target;if(!(t instanceof Element))return;
  if(t.closest(".trPop"))return;

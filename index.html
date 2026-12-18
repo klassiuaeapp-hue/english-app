@@ -668,13 +668,14 @@ function mkSample(){const k=getKey();if(!k)return null;
  return{json:async(prompt,o)=>{o=o||{};const P=prompt+"\n\nRespond with the JSON object only, no other text.";
   const imgs=o.images?await Promise.all(o.images.map(b64img)):[];let t="";
   if(keyKind(k)==="gemini"){
-   const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:o.images?8192:4096}});
+   const body=JSON.stringify({contents:[{role:"user",parts:[...imgs.map(i=>({inline_data:{mime_type:i.source.media_type,data:i.source.data}})),{text:P}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:16384,thinkingConfig:{thinkingLevel:"low"}}});
    const G="https://generativelanguage.googleapis.com/v1beta/models/";let r;
    for(const m of["gemini-flash-latest","gemini-3.1-flash-lite"]){r=await fetch(G+m+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":k},body});
     if(r.status===401||r.status===403)r=await fetch(G+m+":generateContent?key="+encodeURIComponent(k),{method:"POST",headers:{"content-type":"application/json"},body});
     if(r.status!==404)break}
    if(!r.ok)await aiFail(r,true);
-   const d=await r.json();t=((((d.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("")
+   const d=await r.json(),c0=(d.candidates||[])[0]||{};t=((c0.content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
+   if(!t.trim()){const e=new Error("empty");e.code="http";e.detail="Gemini رجّع رد فاضي ("+(c0.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason)||"?")+")";throw e}
   }else{
    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body:JSON.stringify({model:o.modelTier==="quick"?"claude-haiku-5-5":"claude-sonnet-5-5",max_tokens:o.images?4096:2048,messages:[{role:"user",content:o.images?[...imgs,{type:"text",text:P}]:P}]})});

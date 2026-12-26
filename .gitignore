@@ -1,2 +1,6 @@
 graphify-out/
 .omc/
+.env
+.env.*
+*.pem
+*.key

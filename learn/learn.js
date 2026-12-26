@@ -334,10 +334,10 @@ function openStory(st) { scrollTo(0, 0); const box = stBox(); reader(box, st, {b
 const kBox = () => $("lxKids"); let kTok = 0;
 const kid = () => mine("kid", {stars: 0, let: {}, w: {}});
 const pic = p => typeof p === "number" ? `<span class="knum"><b>${p}</b><span class="kdots" style="--c:${p > 5 ? 5 : p}">${"<i></i>".repeat(p)}</span></span>` : p[0] === "#" ? `<span class="kcol" style="background:${p}"></span>` : `<img src="${BASE}pics/${p}.svg" alt="" width="120" height="120" draggable="false">`;
-const kTop = (mid, back) => `<div class="ktop"><button class="kbtn" data-k="${back || "home"}" aria-label="رجوع">${ic("home")}</button>${mid || "<span></span>"}<span class="kstars">${ic("star")}<b>${kid().stars}</b></span></div>`;
+const kTop = (mid, back) => `<div class="ktop"><button class="kbtn" data-k="${back || "home"}" aria-label="رجوع">${ic("home")}</button>${mid || "<span></span>"}<span class="kstars">${ic("star")}<b>${+kid().stars}</b></span></div>`;
 function kids() {
  kTok++; stop(); const box = kBox();
- box.innerHTML = `<div class="ktop"><button class="kgate" data-gate>${ic("lock")}<span>للأهل: دوس مطوّل</span></button><span></span><span class="kstars">${ic("star")}<b>${kid().stars}</b></span></div>
+ box.innerHTML = `<div class="ktop"><button class="kgate" data-gate>${ic("lock")}<span>للأهل: دوس مطوّل</span></button><span></span><span class="kstars">${ic("star")}<b>${+kid().stars}</b></span></div>
  <div class="kmenu">${[["letters", "الحروف", "red-apple", "Letters"], ["sets", "الكلمات", "cat-face", "Words"], ["spell", "ركّب الكلمة", "bus", "Spell"], ["books", "القصص", "closed-book", "Stories"]].map(([k, a, p, e]) => `<button class="kcard" data-k="${k}">${pic(p)}<b>${a}</b>${en(e)}</button>`).join("")}</div>`;
  wireGate(box);
 }
@@ -345,7 +345,7 @@ function wireGate(box) { const g = box.querySelector("[data-gate]"); let t = 0; 
  g.onpointerdown = () => { g.classList.add("hold"); t = setTimeout(() => { off(); parent() }, 1500) }; g.onpointerup = g.onpointerleave = g.onpointercancel = off; g.oncontextmenu = e => e.preventDefault();
  g.onkeydown = e => { if (e.key === "Enter" && !e.repeat) parent() } }
 function parent() { const k = kid(), box = kBox(), le = Object.keys(k.let), w = Object.keys(k.w); stop();
- box.innerHTML = `<div class="kpar">${top("للأهل", "home")}<p class="lfig">النجوم: <b>${k.stars}</b></p>
+ box.innerHTML = `<div class="kpar">${top("للأهل", "home")}<p class="lfig">النجوم: <b>${+k.stars}</b></p>
  <p>الحروف اللي جاوب عليها صح: ${le.length ? en(esc(le.join(" "))) : "لسه"}</p><p>الكلمات اللي عرفها: ${w.length ? en(esc(w.join(", "))) : "لسه"}</p>
  <h3>إزاي تستخدمه معاه</h3><ol class="lsteps"><li>10 دقايق في اليوم كفاية، وإنت قاعد جنبه.</li><li>ابدأ بالحروف: خليه يقول الصوت بعد الجهاز، ${en("b")} مش ${en("bee")}.</li><li>بعدها الكلمات، وبعدها ركّب الكلمة.</li><li>القصة قبل النوم: هو يسمع، وإنت تشاور على الكلمة وهي بتنوّر.</li></ol>
  <p class="lnote">مفيش إعلانات ولا لينكات ولا ذكاء اصطناعي في الركن ده. ونجومه منفصلة عن نقطك.</p>

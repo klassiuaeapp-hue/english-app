@@ -4,7 +4,7 @@ const CACHE = "eng15-v9";
 // Lesson pictures and recordings: kept once used, and kept when the app updates.
 const MEDIA = "eng15-media-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./learn/learn.css?v=1", "./layout.css?v=1", "./app.js?v=2", "./layout.js?v=1", "./qrcode.js?v=2.0.4", "./learn/learn.js?v=2", "./learn/data-tenses.js?v=1", "./learn/data-tags.js?v=1", "./learn/data-words.js?v=1", "./learn/data-sounds.js?v=1", "./learn/data-stories.js?v=1", "./learn/data-timing.js?v=1", "./learn/data-kids.js?v=1"];
+  "./learn/learn.css?v=1", "./layout.css?v=1", "./app.js?v=3", "./layout.js?v=1", "./qrcode.js?v=2.0.4", "./learn/learn.js?v=3", "./learn/data-tenses.js?v=2", "./learn/data-tags.js?v=1", "./learn/data-words.js?v=2", "./learn/data-sounds.js?v=2", "./learn/data-stories.js?v=2", "./learn/data-timing.js?v=1", "./learn/data-kids.js?v=2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

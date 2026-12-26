@@ -62,10 +62,10 @@ const SKILLS = [
   ["sounds", "ear", "الأصوات", "كل صوت وحده، ثم كلمات تقرؤها به"],
   ["tenses", "clock", "الأزمنة", "أربعة أشكال في ثلاثة أوقات"]]],
  ["التحدث", [
-  ["call", "phone", "مكالمة مع مها", "تتكلم بصوتك، فترد وتصحح لك"],
+  ["call", "phone", "مكالمة مع مها", "تتحدث بصوتك، فترد وتصحح لك"],
   ["read", "book", "اقرأ قصة لمها", "اقرأ بصوتك واعرف الكلمات الخاطئة"],
   ["talk", "work", "مقابلة عمل", "تدرّب على مقابلة وظيفة معلّم", "interview"],
-  ["talk", "map", "أسبوعك الأول في لندن", "قصة تعيشها وتتكلم فيها", "story"],
+  ["talk", "map", "أسبوعك الأول في لندن", "قصة تعيشها وتتحدث فيها", "story"],
   ["talk", "chat", "محادثات أخرى", "زميل جديد، اجتماع، وليّ أمر"],
   ["speak", "mic", "أجب عن سؤال", "بصوتك أو كتابة، مع درجة وتصحيح"]]],
  ["الاستماع والقراءة", [
@@ -170,7 +170,7 @@ function view(x) {
  document.body.classList.toggle("mFull", v === "game" || v === "kids");
  if (tab === "skills" && v !== "skills") put(LAST, v + (v === "talk" && ["interview", "story"].includes($("mode").value) ? ":" + $("mode").value : ""));
  if (DRAW[v]) DRAW[v]();
- if (hub || v === "settings") scrollTo(0, 0);
+ scrollTo(0, 0);
 }
 document.addEventListener("click", e => {
  const b = e.target.closest(".mhub button"); if (!b) return; const d = b.dataset;
@@ -178,7 +178,7 @@ document.addEventListener("click", e => {
  if ("rush" in d) return $("goRush").click();
  if ("inst" in d) return $("installBtn").click();
  if ("noinst" in d) { put(NOINST, 1); return inst() }
- if ("todayWords" in d) { location.hash = "today"; return setTimeout(() => $("dWTitle").scrollIntoView(), 60) }
+ if ("todayWords" in d) { location.hash = "today"; return setTimeout(() => { $("dWTitle").closest("details").open = true; $("dWTitle").scrollIntoView() }, 60) }
  if ("len" in d) { location.hash = "today"; return setTimeout(() => { if ($("planPick").classList.contains("hide")) $("planBtn").click(); scrollTo(0, 0) }, 60) }
  if (d.mode) return document.querySelector(`#v-play [data-go=talk][data-m=${d.mode}]`).click();
  if (d.v) location.hash = d.v;
@@ -187,11 +187,21 @@ document.addEventListener("click", e => {
 /* ---------- start screen: a new learner, once, and never over a direct link ---------- */
 function start() {
  if (!phone.matches || get(SEEN) || location.hash.length > 1 || facts().started) return;
- const s = $("mStart"); s.innerHTML = `<div>${SIGN}<h1>طريقي إلى الإنجليزية</h1><p>درس قصير كل يوم، حتى تتكلم الإنجليزية بثقة.</p></div><button class="mmain">ابدأ</button>`;
+ const s = $("mStart"); s.innerHTML = `<div>${SIGN}<h1>طريقي إلى الإنجليزية</h1><p>درس قصير كل يوم، حتى تتحدث الإنجليزية بثقة.</p></div><button class="mmain">ابدأ</button>`;
  s.classList.remove("hide"); document.body.classList.add("mFull");
  s.querySelector("button").onclick = () => { put(SEEN, 1); s.classList.add("hide"); document.body.classList.remove("mFull") };
 }
-phone.addEventListener("change", () => { place(); view(v) });
+/* ---------- foldable groups: plain sections on wide screens ---------- */
+const GR = [...document.querySelectorAll("details.gr")];
+function fold() {
+ GR.forEach(d => {
+  const one = d.dataset.one;
+  d.removeAttribute("name"); d.open = !phone.matches || "keep" in d.dataset;
+  if (phone.matches && one) d.setAttribute("name", one);
+  d.firstElementChild.tabIndex = phone.matches ? 0 : -1;
+ });
+}
+phone.addEventListener("change", () => { place(); fold(); view(v) });
 window.LY = {view};
-place(); view(U.current()); start();
+place(); fold(); view(U.current()); start();
 })();

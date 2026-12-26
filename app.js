@@ -82,7 +82,7 @@ const RDS=[
 {t:"Inside a Student-Centred Classroom",x:"In a student-centred classroom, the teacher is a guide rather than a lecturer. At the start of the lesson, the learning objective is written clearly on the board. Students work in small groups, discussing questions and sharing ideas, while the teacher moves around, listening and asking follow-up questions. Tasks are differentiated so that every student is challenged at the right level. Short quizzes and exit tickets act as formative assessment, showing the teacher what students have understood. Clear routines and positive praise make classroom management easier. Most importantly, students feel safe to make mistakes, because mistakes are seen as part of learning.",n:["rather than = بدلًا من.","differentiated = مُكيّفة حسب المستويات. formative assessment = تقييم أثناء التعلّم.","exit ticket = سؤال قصير في نهاية الحصة لقياس الفهم.","لاحظ المبني للمجهول: is written, are differentiated, are seen. شائع في وصف الأنظمة."]},
 {t:"Explaining Ramadan to a Curious Class",x:"\"Why don't you eat during the day?\" a student asked during Ramadan. The teacher smiled and explained that fasting is one of the five pillars of Islam. During Ramadan, Muslims do not eat or drink from dawn until sunset. It is not only about food, he said; it is also about patience, gratitude and self-control. Fasting reminds people of those who are hungry, so many Muslims give extra charity during this month. In the evening, families break their fast together with dates and water, following the Sunnah of the Prophet ﷺ. At the end of the month, Muslims celebrate Eid with prayer, new clothes and visits to relatives.",n:["from dawn until sunset = من الفجر حتى الغروب.","break their fast = يفطرون. لاحظ: fast هنا اسم بمعنى الصيام.","شرح بسيط: ابدأ بالمعنى العام ثم القيم (patience, gratitude) ثم العادات.","not only about... it is also about = أسلوب ممتاز لشرح المفاهيم."]},
 {t:"A Difficult Conversation with a Parent",x:"Mr Johnson arrived at the meeting looking worried. His daughter's grades had dropped, and he was frustrated. The teacher thanked him for coming and listened carefully without interrupting. Then she shared some positive news: his daughter was kind, creative and always helpful to others. After that, she explained the problem calmly, using examples from recent work. Together they agreed on a simple plan. The teacher would send a short weekly update, and Mr Johnson would check homework each evening. By the end of the meeting, he looked relieved. \"Thank you,\" he said. \"I feel that we're working as a team now.\"",n:["الترتيب الذهبي مع الأهل: الشكر ← الاستماع ← الإيجابي ← المشكلة بأمثلة ← خطة مشتركة.","frustrated = منزعج ومحبَط. relieved = ارتاح بعد قلق.","لاحظ: The teacher would send... (would للخطة المتفق عليها في الماضي).","working as a team = نعمل كفريق. أجمل جملة تختم بها لقاء ولي الأمر."]},
-{t:"The Final Interview",x:"The final interview lasted almost an hour. The panel asked Hussein about his teaching philosophy, how he would support students with different abilities, and how he would explain Islamic values to students who were new to the faith. He answered clearly, giving examples from his own classroom. When they asked about his weaknesses, he spoke honestly and showed how he had improved. At the end, he asked two thoughtful questions about professional development and the school's community. A week later, he received a phone call. \"We'd like to offer you the position,\" the principal said. All the hard work had paid off.",n:["panel = لجنة المقابلة. position = الوظيفة.","professional development = التطوير المهني. سؤال ممتاز تسأله في النهاية.","We'd like to offer you the position = نود أن نعرض عليك الوظيفة 🎉","paid off = أثمر. All the hard work had paid off = تعبك جاب نتيجة (past perfect)."]}];
+{t:"The Final Interview",x:"The final interview lasted almost an hour. The panel asked Hussein about his teaching philosophy, how he would support students with different abilities, and how he would explain Islamic values to students who were new to the faith. He answered clearly, giving examples from his own classroom. When they asked about his weaknesses, he spoke honestly and showed how he had improved. At the end, he asked two thoughtful questions about professional development and the school's community. A week later, he received a phone call. \"We'd like to offer you the position,\" the principal said. All the hard work had paid off.",n:["panel = لجنة المقابلة. position = الوظيفة.","professional development = التطوير المهني. سؤال ممتاز تسأله في النهاية.","We'd like to offer you the position = نود أن نعرض عليك الوظيفة","paid off = أثمر. All the hard work had paid off = تعبك جاب نتيجة (past perfect)."]}];
 
 const MCQ=[
 ["I ___ English for three years now.",["study","am studying","have been studying","studied"],2],
@@ -103,7 +103,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayNum=s=>{const[a,b,c]=s.split("-").map(Number);return Math.round(new Date(a,b-1,c)/864e5)};
 const KEY="eng15-v1";
-const NOAI="هذه الميزة تحتاج مفتاح الذكاء الاصطناعي. أضفه من تبويب «تقدّمي» ← المدرّب الذكي.";
+/* line icon from the sprite in index.html, and a button label made of an icon and text */
+const I=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`,lab=(b,n,t)=>{b.innerHTML=I(n)+esc(t||"")};
+/* the key box sits in الإعدادات on phones and in تقدّمي on wide screens */
+const PHONE=matchMedia("(max-width:899px)"),WHERE=PHONE.matches?"«الإعدادات»":"«تقدّمي»";
+const NOAI="هذه الميزة تحتاج مفتاح الذكاء الاصطناعي. أضفه من "+WHERE+"، قسم «المدرّب الذكي».";
 let S={start:today(),tasks:{},cards:{},scores:[],tests:[]};
 /* Saved progress is not trusted: it can come from a backup file, and other pages on the same github.io address can write it.
    A field of the wrong kind is dropped; inside a list or a map only the bad entries are dropped, so one odd entry never costs the rest.
@@ -151,7 +155,7 @@ function mkSample(){const k=getKey();if(!k)return null;
     if(r.status!==404)break}
    if(!r.ok)await aiFail(r,true);
    const d=await r.json(),c0=(d.candidates||[])[0]||{};t=((c0.content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
-   if(!t.trim()){const e=new Error("empty");e.code="http";e.detail="Gemini رجّع رد فاضي ("+(c0.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason)||"?")+")";throw e}
+   if(!t.trim()){const e=new Error("empty");e.code="http";e.detail="رد Gemini فارغ ("+(c0.finishReason||(d.promptFeedback&&d.promptFeedback.blockReason)||"?")+")";throw e}
   }else{
    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body:JSON.stringify({model:o.modelTier==="quick"?"claude-haiku-5-5":"claude-sonnet-5-5",max_tokens:o.images?4096:2048,messages:[{role:"user",content:o.images?[...imgs,{type:"text",text:P}]:P}]})});
@@ -177,7 +181,7 @@ let micT=null;
 async function say(t){if(window.LX&&LX.trySay(t))return;try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
 /* ===== plan engine ===== */
-const PLENS=[[15,"15 يوم"],[30,"شهر"],[45,"شهر ونص"],[60,"شهرين"],[75,"شهرين ونص"],[90,"3 شهور"],[120,"4 شهور"],[180,"6 شهور"]];
+const PLENS=[[15,"نصف شهر"],[30,"شهر"],[45,"شهر ونصف"],[60,"شهران"],[75,"شهران ونصف"],[90,"3 أشهر"],[120,"4 أشهر"],[180,"6 أشهر"]];
 const THEMES=[1,2,3,4,5,6,8,9,10,11,12,13].map(i=>DAYS[i]);
 const TGRP=[["social","daily","feel"],["work","opinion","phr"],["email","work"],["phone","travel","daily"],["opinion","adv"],["feel","char","phr"],["int","char"],["int","idiom"],["teach"],["isl"],["teach","feel","char"],["int","idiom","adv"]];
 const LVO={A2:0,B1:1,B2:2,C1:3,C2:4};
@@ -199,8 +203,8 @@ function buildPlan(){const N=plen(),key=N+":"+V.length+":"+S.start;if(PC&&PC.key
   let k;
   if(ty==="start")k=[["اختبار تحديد المستوى (ابدأ بـ A2)","levels"],["أجب عن Tell me about yourself بصوتك","speak"],["تعلّم كلمات اليوم واسمع نطقها","words"],["اقرأ قاعدة اليوم وحلّ التمرين","rule"],["اقرأ نص اليوم مع الملاحظات","read"],["مكالمة 5 دقائق مع مها: تعارف","call"]];
   else if(ty==="final")k=[["اختبار المستوى: هل تقدّمت؟","levels"],["مكالمة 10 دقائق مع مها","call"],["اقرأ قصة لمها وقارن نتيجتك بالأيام الأولى","readaloud"],["العب جلسة مراجعة بكلمات آخر الأيام","quiz"],["اكتب فقرة: ماذا تعلّمت وما خطتك القادمة","speak"]];
-  else if(ty==="review")k=[["🎮 جلسة مراجعة بكل كلمات الأسبوع","quiz"],["راجع قواعد الأسبوع وحلّ تمارينها","rules"],["اختبر مستواك في تبويب المستويات","levels"],["مكالمة 5 دقائق مع مها عن موضوع من الأسبوع","call"],["سباق الكلمات: حطّم رقمك","rush"]];
-  else k=[["تعلّم "+words.length+" كلمات اليوم واسمع نطقها","words"],["اقرأ قاعدة اليوم وحلّ التمرين","rule"],["اقرأ نص اليوم مع الملاحظات","read"],["🎮 العب جلسة بكلمات اليوم","quiz"],["مكالمة 5 دقائق مع مها عن: "+th.h,"call"],i%2?["اقرأ قصة لمها بصوت عالٍ","readaloud"]:["أجب عن سؤال اليوم بصوتك واحصل على تصحيح","speak"]];
+  else if(ty==="review")k=[["جلسة مراجعة بكل كلمات الأسبوع","quiz"],["راجع قواعد الأسبوع وحلّ تمارينها","rules"],["اختبر مستواك في شاشة المستويات","levels"],["مكالمة 5 دقائق مع مها عن موضوع من الأسبوع","call"],["سباق الكلمات: حطّم رقمك","rush"]];
+  else k=[["تعلّم "+words.length+" كلمات اليوم واسمع نطقها","words"],["اقرأ قاعدة اليوم وحلّ التمرين","rule"],["اقرأ نص اليوم مع الملاحظات","read"],["العب جلسة بكلمات اليوم","quiz"],["مكالمة 5 دقائق مع مها عن: "+th.h,"call"],i%2?["اقرأ قصة لمها بصوت عالٍ","readaloud"]:["أجب عن سؤال اليوم بصوتك واحصل على تصحيح","speak"]];
   days.push({i,ty,ti,th,words,rule,d,k,rd:RDS[ti],h:ty==="start"?"البداية: "+th.h:ty==="final"?"اليوم الأخير: قِس تقدّمك":ty==="review"?"يوم مراجعة الأسبوع":th.h,t:ty==="review"?"مراجعة":ty==="final"?"الختام":th.t,g:ty==="review"?"ثبّت كلمات وقواعد الأسبوع بالألعاب والمكالمة.":ty==="final"?"قارن مستواك اليوم بأول يوم واحتفل بإنجازك.":th.g})}
  PC={key,days};return days}
 const planDay=i=>buildPlan()[Math.min(plen(),Math.max(1,i))-1];
@@ -215,45 +219,48 @@ function dayDone(i){const p=planDay(i);return (S.tasks[i]||[]).length>=p.k.lengt
 /* today */
 function renderDays(){const c=curDay(),N=plen();
  $("days").innerHTML=buildPlan().map(p=>{const dn=dayDone(p.i);return `<button data-d="${p.i}" class="${dn?"done":""} ${p.i===sel?"sel":""} ${p.i===c?"today":""} ${p.ty==="review"?"rev":""}" aria-label="اليوم ${p.i}"><b>${p.i}</b><small>${fmtD(p.d)}</small></button>`}).join("");
- const left=N-c,done=buildPlan().filter(p=>dayDone(p.i)).length;
- $("dCount").textContent=`اليوم ${c} من ${N} · أنجزت ${done} يوم · باقي ${left} يوم · تنتهي ${fmtL(dayNum(S.start)+N-1)}`;
+ const done=buildPlan().filter(p=>dayDone(p.i)).length;
+ $("dCount").textContent=`اليوم ${c} من ${N}${done?` · أيام مكتملة: ${done}`:""} · تنتهي ${fmtL(dayNum(S.start)+N-1)}`;
  const b=$("days").querySelector(".sel");if(b)b.scrollIntoView({block:"nearest",inline:"center"})}
 /* small button naming the tense of a built-in sentence; opens its lesson */
 const TN_AR={1:"ماضي",2:"حاضر",3:"مستقبل"},TF_AR={s:"بسيط",c:"مستمر",p:"تام",x:"تام مستمر"};
 const tnName=k=>TN_AR[k[1]]+" "+TF_AR[k[0]];
 const tnChip=t=>{const k=LEARN.tags[t];return k?`<button class="tnc" data-tn="${k}">${tnName(k)}</button>`:""};
-function wordCard(v){const inC=!!S.cards[v[1]];return `<div class="wc"><div class="row" style="justify-content:space-between;gap:4px"><b class="en" style="font-size:18px">${esc(v[1])}</b><span><span class="lvl">${esc(v[4]||"B1")}</span><button class="spk" data-say="${esc(v[1]+". "+v[3])}" aria-label="استمع">🔊</button></span></div><div class="ar2" style="font-size:17px;margin:2px 0">${esc(v[2])}</div><div class="en mut" style="font-size:14px">${esc(v[3])}</div>${tnChip(v[3])}</div>`}
-function ruleHTML(r,i,id){const g=r.g;return `<div class="rule"><b class="en" style="font-size:18px">${r.rev?"🔁 مراجعة: ":""}${esc(g[0])}</b><p style="margin:6px 0">${esc(g[1])}</p>${g[2].map(x=>`<div class="en ex">✔ ${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">🔊</button></div>`).join("")}
+function wordCard(v){const inC=!!S.cards[v[1]];return `<div class="wc"><div class="row" style="justify-content:space-between;gap:4px"><b class="en" style="font-size:18px">${esc(v[1])}</b><span><span class="lvl">${esc(v[4]||"B1")}</span><button class="spk" data-say="${esc(v[1]+". "+v[3])}" aria-label="استمع">${I("vol")}</button></span></div><div class="ar2" style="font-size:17px;margin:2px 0">${esc(v[2])}</div><div class="en mut" style="font-size:14px">${esc(v[3])}</div>${tnChip(v[3])}</div>`}
+function ruleHTML(r,i,id){const g=r.g;return `<div class="rule"><b class="en" style="font-size:18px">${r.rev?"مراجعة: ":""}${esc(g[0])}</b><p style="margin:6px 0">${esc(g[1])}</p>${g[2].map(x=>`<div class="en ex">${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">${I("vol")}</button></div>`).join("")}
  <p class="mut" style="margin:10px 0 4px">تمرين سريع:</p>${g[3].map((q,qi)=>`<div class="rq" data-r="${id}-${qi}"><p class="en" style="margin:6px 0;font-weight:700">${esc(q[0])}</p><div class="row">${q[1].map((o,oi)=>`<button class="chip2 en" data-ro="${oi}" data-ra="${q[2]}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div>`}
 function readHTML(rd,i){const ai=(S.dayRead||{})[plen()+":"+i];const r=ai||rd;
- return `<div class="readBox" style="margin-top:0"><div class="row" style="justify-content:space-between"><b class="en" style="font-size:18px">${esc(r.t)}</b><span><button class="spk" data-say="${esc(r.x)}" aria-label="استمع للنص">🔊</button></span></div>
+ return `<div class="readBox" style="margin-top:0"><div class="row" style="justify-content:space-between"><b class="en" style="font-size:18px">${esc(r.t)}</b><span><button class="spk" data-say="${esc(r.x)}" aria-label="استمع للنص">${I("vol")}</button></span></div>
  <p class="en" style="font-size:17px;line-height:1.9;margin:8px 0">${hl(r.x,planDay(i).words)}</p>
- <details open><summary><b>📝 ملاحظات على النص</b></summary><ul>${(r.n||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>
+ <details open><summary><b>ملاحظات على النص</b></summary><ul>${(r.n||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>
  ${r.q?`<p class="mut" style="margin:8px 0 4px">أسئلة فهم:</p>${r.q.map((q,qi)=>`<div class="rq"><p class="en" style="margin:6px 0;font-weight:700">${esc(q.q)}</p><div class="row">${(q.o||[]).map((o,oi)=>`<button class="chip2 en" data-ro="${oi}" data-ra="${+q.a}">${esc(o)}</button>`).join("")}</div></div>`).join("")}`:""}
- <div class="row" style="margin-top:10px"><button class="ghost" id="aiRead">✨ ${ai?"نص جديد آخر":"نص جديد بكلمات اليوم بالضبط"}</button><button class="ghost" data-go2="read" id="toRA">📖 اقرأه لمها</button></div></div>`}
+ <div class="row" style="margin-top:10px"><button class="ghost" id="aiRead">${ai?"نص جديد آخر":"نص جديد بكلمات اليوم بالضبط"}</button><button class="ghost" data-go2="read" id="toRA">اقرأه لمها</button></div></div>`}
 function hl(x,ws){let h=esc(x);ws.forEach(v=>{const w=v[1].split(" (")[0];if(w.length<3)return;const re=new RegExp("\\b("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");h=h.replace(re,'<mark>$1</mark>')});return h}
 function renderToday(){const p=planDay(sel),done=S.tasks[sel]||[];
  if(sel<=curDay())introduce(p.words);
  $("dTitle").textContent="اليوم "+sel+": "+p.t;$("dTag").textContent="اليوم "+sel+" · "+fmtL(p.d)+(sel===curDay()?" · اليوم":"");$("dHead").textContent=p.h;$("dGoal").textContent=p.g;
  $("dProg").style.width=(done.length/p.k.length*100)+"%";
- $("dTasks").innerHTML=p.k.map(([t,a],i)=>`<li class="${done.includes(i)?"ck":""}"><input type="checkbox" id="t${i}" data-i="${i}" ${done.includes(i)?"checked":""}><label for="t${i}" style="flex:1"><span>${esc(t)}</span></label><button class="go" data-act="${a}">ابدأ ←</button></li>`).join("");
- $("dWTitle").textContent=p.ty==="learn"||p.ty==="start"?`📚 كلمات اليوم (${p.words.length})`:`📚 كلمات للمراجعة (${p.words.length})`;
- $("dWords").innerHTML=p.words.length?p.words.map(wordCard).join(""):`<p class="mut">أنهيت كل كلمات البنك! اليوم مراجعة وكلماتك الخاصة.</p>`;
+ $("dTasks").innerHTML=p.k.map(([t,a],i)=>`<li class="${done.includes(i)?"ck":""}"><input type="checkbox" id="t${i}" data-i="${i}" ${done.includes(i)?"checked":""}><label for="t${i}" style="flex:1"><span>${esc(t)}</span></label><button class="go" data-act="${a}" aria-label="ابدأ: ${esc(t)}"><span>ابدأ</span>${I("fwd")}</button></li>`).join("");
+ $("dWTitle").textContent=p.ty==="learn"||p.ty==="start"?`كلمات اليوم (${p.words.length})`:`كلمات للمراجعة (${p.words.length})`;
+ $("dWords").innerHTML=p.words.length?p.words.map(wordCard).join(""):`<p class="mut">أنهيت كل كلمات البنك. اليوم للمراجعة ولكلماتك الخاصة.</p>`;
  const rules=p.rule?[p.rule]:buildPlan().slice(Math.max(0,sel-7),sel-1).filter(d=>d.rule).map(d=>d.rule);
- $("dRuleT").textContent=p.rule?"📐 قاعدة اليوم":"📐 قواعد الأسبوع للمراجعة";
+ $("dRuleT").textContent=p.rule?"قاعدة اليوم":"قواعد الأسبوع للمراجعة";
  $("dRule").innerHTML=rules.map((r,ri)=>ruleHTML(r,sel,sel+"_"+ri)).join("")||`<p class="mut">لا توجد قواعد للمراجعة.</p>`;
  $("dRead").innerHTML=readHTML(p.rd,sel);$("aiRead").onclick=()=>aiDayRead(sel);
  $("toRA").onclick=()=>{const r=(S.dayRead||{})[plen()+":"+sel]||p.rd;SL.push({lv:"اليوم "+sel,t:r.t,x:r.x});fillStories();$("story").value=SL.length-1;loadStory(SL.length-1);location.hash="read"};
- $("dPhr").innerHTML=p.th.p.map(x=>`<div><button class="spk" data-say="${esc(x)}" aria-label="استمع">🔊</button><span class="en">${esc(x)}</span></div>`).join("");
+ $("dPhr").innerHTML=p.th.p.map(x=>`<div><button class="spk" data-say="${esc(x)}" aria-label="استمع">${I("vol")}</button><span class="en">${esc(x)}</span></div>`).join("");
  $("dPrompts").innerHTML=p.th.q.map(q=>`<button class="ghost en" data-q="${q}" style="text-align:left">${esc(QS[q])}</button>`).join("");
+ const nx=p.k.findIndex((_,i)=>!done.includes(i));
+ $("dNow").innerHTML=nx>=0?`<button class="acc" data-now="${nx}"><small>${done.length?"المهمة التالية":"ابدأ بهذه المهمة"}</small>${esc(p.k[nx][0])}</button>`:`<p><b>أنهيت مهام اليوم ${sel}.</b> ${sel<curDay()?"اليوم التالي ينتظرك.":sel<plen()?"الخطوة التالية: راجع الكلمات التي حان موعدها.":"أكملت الخطة."}</p>`+(sel<curDay()?`<button class="acc" data-nextday>افتح اليوم ${sel+1}</button>`:`<button class="acc" data-to="cards">راجع كلماتك</button>`);
  if(window.LX)LX.today(sel);renderDays()}
-function tickTask(i){let a=S.tasks[sel]||[];if(!a.includes(i)){a=[...a,i];S.tasks[sel]=a;save();addXP(15,"مهمة");if(dayDone(sel)){toast("🏆 أنهيت اليوم "+sel+"!");confetti()}renderToday()}}
+$("dNow").onclick=e=>{const b=e.target.closest("[data-now]");if(b)return $("dTasks").querySelectorAll(".go")[+b.dataset.now].click();if(e.target.closest("[data-nextday]")){sel++;renderToday();scrollTo(0,0)}};
+function tickTask(i){let a=S.tasks[sel]||[];if(!a.includes(i)){a=[...a,i];S.tasks[sel]=a;save();addXP(15,"مهمة");if(dayDone(sel)){toast("أنهيت اليوم "+sel);confetti()}renderToday()}}
 $("days").onclick=e=>{const b=e.target.closest("button");if(b){sel=+b.dataset.d;renderToday();$("dTitle").scrollIntoView({behavior:"smooth"})}};
 $("dTasks").onchange=e=>{const i=+e.target.dataset.i;let a=S.tasks[sel]||[];if(e.target.checked){tickTask(i);return}a=a.filter(x=>x!==i);S.tasks[sel]=a;save();renderToday()};
 $("dTasks").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,p=planDay(sel);
  const go={levels:"levels",speak:"speak",call:"call",readaloud:"read",rush:null,quiz:null,words:"#dWTitle",rule:"#dRuleT",rules:"#dRuleT",read:"#dReadT"}[a];
  if(a==="quiz"){startSession(p.words.length>=4?p.words:null);return}if(a==="rush"){startRush();return}
- if(go&&go[0]==="#"){document.querySelector(go).scrollIntoView({behavior:"smooth"});return}if(go)location.hash=go};
+ if(go&&go[0]==="#"){const g=document.querySelector(go).closest("details");if(g)g.open=true;document.querySelector(go).scrollIntoView({behavior:"smooth"});return}if(go)location.hash=go};
 $("v-today").addEventListener("click",e=>{const b=e.target.closest("[data-ro]");if(!b||b.disabled)return;const box=b.parentNode,ok=+b.dataset.ro===+b.dataset.ra;
  box.querySelectorAll("[data-ro]").forEach(x=>{x.disabled=true;if(+x.dataset.ro===+x.dataset.ra)x.classList.add("r")});if(!ok)b.classList.add("w");tone(ok);if(ok)addXP(5)});
 $("dWQuiz").onclick=()=>{const p=planDay(sel);startSession(p.words.length>=4?p.words:null)};
@@ -261,9 +268,9 @@ async function aiDayRead(i){const p=planDay(i);if(!sample){toast("النصوص �
  try{const r=await sample.json(`Write a reading text for an adult Arabic speaker learning professional English (he wants to teach Islamic Education in English). Topic: "${p.h}". It MUST naturally use ALL of these words/phrases: ${p.words.map(v=>v[1].split(" (")[0]).join(", ")}.${p.rule?` Also use the grammar point "${p.rule.g[0]}" several times.`:""} 140-200 words, engaging (a story, dialogue, email or article), level ${(p.words[0]||[])[4]||"B1"}-B2.
 Return ONLY JSON: {"t": title, "x": the text (plain, no line breaks), "n": 4-6 notes in Arabic: explain key words in context, point out where the grammar point is used, and give one practical tip, "q": 3 comprehension questions as [{"q": question, "o": [3 options], "a": correct index}]}`,{modelTier:"default",cache:false});
   if(r&&r.x){S.dayRead=S.dayRead||{};S.dayRead[plen()+":"+i]=r;save()}}catch(e){toast("تعذّر كتابة النص الآن")}renderToday()}
-function renderPlanPick(){$("plens").innerHTML=PLENS.map(([n,l])=>`<button class="chip2 ${plen()===n?"on":""}" data-pl="${n}">${l}<small style="display:block;font-size:12px;opacity:.8">${n} يوم</small></button>`).join("");$("pStart").value=S.start}
+function renderPlanPick(){$("plens").innerHTML=PLENS.map(([n,l])=>`<button class="chip2 ${plen()===n?"on":""}" data-pl="${n}">${l}<small style="display:block;font-size:14px;opacity:.8">${n} يومًا</small></button>`).join("");$("pStart").value=S.start}
 $("planBtn").onclick=()=>{$("planPick").classList.toggle("hide");renderPlanPick()};
-$("plens").onclick=e=>{const b=e.target.closest("[data-pl]");if(!b)return;S.plen=+b.dataset.pl;PC=null;save();sel=curDay();renderPlanPick();renderToday();toast("✅ خطتك الآن "+b.textContent.replace(/\d+ يوم$/,"").trim())};
+$("plens").onclick=e=>{const b=e.target.closest("[data-pl]");if(!b)return;S.plen=+b.dataset.pl;PC=null;save();sel=curDay();renderPlanPick();renderToday();toast("خطتك الآن "+b.textContent.replace(/\d+ يومًا$/,"").trim())};
 $("pStart").onchange=e=>{if(e.target.value){S.start=e.target.value;PC=null;save();sel=curDay();renderToday()}};
 document.addEventListener("click",e=>{const s=e.target.closest("[data-say]");if(s)say(s.dataset.say);const q=e.target.closest("[data-q]");if(q){$("sq").value=q.dataset.q;showQ();location.hash="speak"}});
 
@@ -271,24 +278,24 @@ document.addEventListener("click",e=>{const s=e.target.closest("[data-say]");if(
 let bankN=60;
 function renderBank(){const q=$("bq").value.trim().toLowerCase(),g=$("bg").value,l=$("bl").value;const dayOf={};buildPlan().forEach(p=>{if(p.ty==="learn"||p.ty==="start")p.words.forEach(v=>dayOf[v[1]]=dayOf[v[1]]||p.i)});
  const list=V.filter(v=>(g==="all"||v[0]===g)&&(l==="all"||(v[4]||"B1")===l)&&(!q||v[1].toLowerCase().includes(q)||v[2].includes(q)||v[3].toLowerCase().includes(q)));
- $("bCount").textContent=`${list.length} كلمة · في بطاقاتك: ${V.filter(v=>S.cards[v[1]]).length} من ${V.length}`;
- $("bList").innerHTML=list.slice(0,bankN).map(v=>`<div class="wc"><div class="row" style="justify-content:space-between;gap:4px"><b class="en" style="font-size:18px">${esc(v[1])}</b><span><span class="lvl">${esc(v[4]||"B1")}</span><button class="spk" data-say="${esc(v[1]+". "+v[3])}" aria-label="استمع">🔊</button></span></div><div style="font-size:17px;font-weight:700">${esc(v[2])}</div><div class="en mut" style="font-size:14px">${esc(v[3])}</div>${tnChip(v[3])}
- <div class="row" style="justify-content:space-between;margin-top:6px"><small class="mut">${esc(GN[v[0]]||"")}${dayOf[v[1]]?" · اليوم "+dayOf[v[1]]:""}</small>${S.cards[v[1]]?`<small style="color:var(--ok);font-weight:700">✓ في بطاقاتك</small>`:`<button class="chip2" data-badd="${esc(v[1])}">⭐ أضفها لبطاقاتي</button>`}</div></div>`).join("")||`<p class="mut">لا نتائج. جرّب القاموس 📕</p>`;
+ $("bCount").textContent=(list.length?`عدد الكلمات: ${list.length} · `:"")+`في بطاقاتك: ${V.filter(v=>S.cards[v[1]]).length||"لا يوجد بعد"}`;
+ $("bList").innerHTML=list.slice(0,bankN).map(v=>`<div class="wc"><div class="row" style="justify-content:space-between;gap:4px"><b class="en" style="font-size:18px">${esc(v[1])}</b><span><span class="lvl">${esc(v[4]||"B1")}</span><button class="spk" data-say="${esc(v[1]+". "+v[3])}" aria-label="استمع">${I("vol")}</button></span></div><div style="font-size:17px;font-weight:700">${esc(v[2])}</div><div class="en mut" style="font-size:14px">${esc(v[3])}</div>${tnChip(v[3])}
+ <div class="row" style="justify-content:space-between;margin-top:6px"><small class="mut">${esc(GN[v[0]]||"")}${dayOf[v[1]]?" · اليوم "+dayOf[v[1]]:""}</small>${S.cards[v[1]]?`<small style="color:var(--ok);font-weight:700">${I("ok")}في بطاقاتك</small>`:`<button class="chip2" data-badd="${esc(v[1])}">أضفها لبطاقاتي</button>`}</div></div>`).join("")||`<p class="mut">لا توجد نتائج. ابحث عنها في القاموس.</p><button class="chip2" data-godict>ابحث في القاموس</button>`;
  $("bMore").classList.toggle("hide",list.length<=bankN)}
 $("bg").innerHTML=Object.entries(GN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 ["bq","bg","bl"].forEach(id=>$(id).addEventListener("input",()=>{bankN=60;renderBank()}));
 $("bMore").onclick=()=>{bankN+=60;renderBank()};
-$("bList").onclick=e=>{const b=e.target.closest("[data-badd]");if(!b)return;const v=V.find(x=>x[1]===b.dataset.badd);if(v){introduce([v]);addXP(2);renderBank()}};
+$("bList").onclick=e=>{if(e.target.closest("[data-godict]")){const q=$("bq").value.trim();location.hash="dict";if(q)dSearch(q);return}const b=e.target.closest("[data-badd]");if(!b)return;const v=V.find(x=>x[1]===b.dataset.badd);if(v){introduce([v]);addXP(2);renderBank()}};
 
 /* speak */
 $("sq").innerHTML=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join("");
 function showQ(){$("sqText").textContent=QS[$("sq").value];$("fb").className="fb"}
 $("sq").onchange=showQ;showQ();
 $("clr").onclick=()=>{$("ans").value="";$("fb").className="fb"};
-function aiErr(e,d){return e&&e.code==="rate_limited"?"طلبات كثيرة، انتظر دقيقة ثم حاول.":e&&e.code==="day_limit"?"وصلت لحد الطلبات اليومي في التطبيق. كمّل بكرة.":e&&e.code==="bad_key"?"مفتاح API غير صحيح. راجعه في تبويب «تقدّمي».":d}
+function aiErr(e,d){return e&&e.code==="rate_limited"?"طلبات كثيرة، انتظر دقيقة ثم حاول.":e&&e.code==="day_limit"?"وصلت إلى الحد اليومي للطلبات في التطبيق. أكمل غدًا.":e&&e.code==="bad_key"?"مفتاح الذكاء الاصطناعي غير صحيح. راجعه في "+WHERE+".":d}
 function fbHTML(r){return `<div class="row" style="justify-content:space-between"><div><span class="score">${esc(r.score)}/10</span> <span class="mut">${esc(r.level||"")}</span></div></div>
 <h3>إجابتك بعد التصحيح</h3><div class="en">${esc(r.corrected||"")}</div>
-<h3>نسخة احترافية <button class="spk" data-say="${esc(r.better||"")}" aria-label="استمع">🔊</button></h3><div class="en">${esc(r.better||"")}</div>
+<h3>نسخة احترافية <button class="spk" data-say="${esc(r.better||"")}" aria-label="استمع">${I("vol")}</button></h3><div class="en">${esc(r.better||"")}</div>
 <h3>ملاحظات</h3><ul>${(r.notes_ar||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
 ${r.phrase?`<h3>عبارة تحفظها</h3><div class="en">${esc(r.phrase)}</div>`:""}${r.pron_ar?`<h3>النطق</h3><p>${esc(r.pron_ar)}</p>`:""}`}
 $("check").onclick=async()=>{const a=$("ans").value.trim(),q=QS[$("sq").value],fb=$("fb");
@@ -369,19 +376,19 @@ const TRB=[
 ["C1","teach","القيم التي نغرسها في الطلاب أهم من الدرجات.","The values we instil in students matter more than grades.","instil / matter more"],
 ["C1","daily","كلما مارست أكثر، أصبحت أكثر طلاقة.","The more you practise, the more fluent you become.","The more ..., the more ..."]];
 LEARN.tr.forEach(x=>TRB.push(x));
-const TRT={daily:"حياة يومية",work:"شغل ومكتب",teach:"تدريس",interview:"مقابلات"};
+const TRT={daily:"حياة يومية",work:"عمل ومكتب",teach:"تدريس",interview:"مقابلات"};
 const LB=[
-{title:"A New Teacher's First Week",text:"Ahmed started his new job as an Islamic Education teacher at an international school last Sunday. On his first day, he met the principal and his new colleagues, who were very welcoming. He was a little nervous because all of his lessons are taught in English. However, he had prepared carefully. He wrote a clear lesson plan for every class and practised explaining key terms, such as prayer, fasting and charity, in simple English. By Wednesday, he felt much more confident. His students enjoyed the stories he told from the Seerah, and several parents sent emails to thank him. At the end of the week, the principal gave him some positive feedback and one suggestion: to use more group activities. Ahmed decided to try this the following week.",questions:[{q:"Why was Ahmed nervous?",options:["He didn't like his colleagues","His lessons are in English","He was late","He had no lesson plan"],a:1,why:"قال إنه كان متوتر عشان كل حصصه بالإنجليزي.",ev:"all of his lessons are taught in English"},{q:"When did he start to feel more confident?",options:["On Sunday","By Wednesday","At the end of the month","After the principal's visit"],a:1,why:"By Wednesday يعني بحلول يوم الأربعاء.",ev:"By Wednesday, he felt much more confident"},{q:"What did the students enjoy?",options:["Group games","Stories from the Seerah","Homework","Tests"],a:1,why:"الطلاب استمتعوا بقصص السيرة.",ev:"His students enjoyed the stories he told from the Seerah"},{q:"What did the principal suggest?",options:["More homework","Shorter lessons","More group activities","More emails to parents"],a:2,why:"الاقتراح الوحيد كان استخدام أنشطة جماعية أكتر.",ev:"to use more group activities"}],words:[{en:"welcoming",ar:"مرحِّب"},{en:"confident",ar:"واثق"},{en:"suggestion",ar:"اقتراح"}]},
-{title:"The Job Interview",text:"Sara had an interview for a teaching position at nine o'clock, so she left home at eight to avoid the traffic. When she arrived, the receptionist asked her to wait for ten minutes. The interview panel had three people: the principal, the head of department and a parent representative. They asked her why she wanted the job, how she dealt with difficult students and how she used technology in class. Sara gave clear examples from her previous school. At the end, she asked them two questions about training opportunities and class sizes. The principal smiled and said that they would contact her by Friday. On Thursday afternoon, Sara received an email offering her the job.",questions:[{q:"Why did Sara leave home early?",options:["She wanted breakfast","To avoid the traffic","The receptionist called her","She forgot the time"],a:1,why:"خرجت بدري عشان تتفادى الزحمة.",ev:"to avoid the traffic"},{q:"How many people were on the interview panel?",options:["Two","Three","Four","Five"],a:1,why:"كانوا 3: المدير ورئيس القسم وممثل أولياء الأمور.",ev:"The interview panel had three people"},{q:"What did Sara ask about?",options:["Salary and holidays","Training and class sizes","Uniform and parking","Exams and homework"],a:1,why:"سألت عن فرص التدريب وعدد الطلاب في الفصل.",ev:"training opportunities and class sizes"},{q:"When did she get the job offer?",options:["On Friday morning","On Thursday afternoon","During the interview","The next week"],a:1,why:"وصلها الإيميل يوم الخميس العصر، قبل الموعد اللي قالوه.",ev:"On Thursday afternoon, Sara received an email"}],words:[{en:"panel",ar:"لجنة"},{en:"avoid",ar:"يتفادى"},{en:"previous",ar:"سابق"}]},
-{title:"A Message from the Principal",text:"Dear staff, I would like to remind you that next Tuesday is our Parents' Evening. It will start at four o'clock and finish at seven. Each teacher will have a table in the main hall, and every meeting should last no longer than ten minutes. Please prepare a short report for each student, including one strength and one area for improvement. If a parent needs more time, please book a separate meeting for the following week. Light refreshments will be served in the staff room from three thirty. Finally, please remember that this is a chance to build good relationships with families, so try to start every conversation with something positive. Thank you for your hard work.",questions:[{q:"How long should each meeting be?",options:["Five minutes","No more than ten minutes","Half an hour","One hour"],a:1,why:"no longer than ten minutes = مش أكتر من 10 دقايق.",ev:"no longer than ten minutes"},{q:"What should the report include?",options:["Only the exam marks","One strength and one area for improvement","The student's attendance","A list of homework"],a:1,why:"التقرير فيه نقطة قوة ونقطة محتاجة تحسين.",ev:"one strength and one area for improvement"},{q:"What should a teacher do if a parent needs more time?",options:["Continue the meeting","Ask the principal","Book another meeting next week","Send an email"],a:2,why:"يحجز اجتماع منفصل الأسبوع اللي بعده.",ev:"book a separate meeting for the following week"},{q:"How should teachers start each conversation?",options:["With the problems","With the marks","With something positive","With a question"],a:2,why:"المدير طلب البداية بحاجة إيجابية.",ev:"start every conversation with something positive"}],words:[{en:"remind",ar:"يذكّر"},{en:"refreshments",ar:"مشروبات وخفايف"},{en:"improvement",ar:"تحسين"}]},
-{title:"Explaining Ramadan to a Class",text:"Ms Amal teaches a class of eight-year-olds from many different countries. Before Ramadan, she wanted all her students to understand what it means. She started by showing a picture of the moon and asked the children what they noticed. Then she explained that Muslims fast from dawn until sunset, which means no food or drink during the day. One boy asked if children also have to fast. Ms Amal explained that young children do not have to, but some like to try for a few hours. She also talked about kindness and giving to people in need, because Ramadan is not only about food. At the end, the class made a big poster called 'Ways to Be Kind', and every student added one idea.",questions:[{q:"How did Ms Amal start the lesson?",options:["With a video","With a picture of the moon","With a story","With a quiz"],a:1,why:"بدأت بصورة القمر وسألتهم لاحظوا إيه.",ev:"showing a picture of the moon"},{q:"What did the boy ask?",options:["Why Muslims pray","If children have to fast","When Eid is","What sunset means"],a:1,why:"سأل هل الأطفال لازم يصوموا.",ev:"if children also have to fast"},{q:"According to the text, Ramadan is also about…",options:["Sleeping late","Kindness and giving","Travelling","Shopping"],a:1,why:"المعلمة قالت إن رمضان مش أكل بس، ده رحمة وعطاء.",ev:"kindness and giving to people in need"},{q:"What did the class make at the end?",options:["A cake","A poster","A video","A letter"],a:1,why:"عملوا بوستر كبير اسمه Ways to Be Kind.",ev:"made a big poster"}],words:[{en:"dawn",ar:"الفجر"},{en:"sunset",ar:"المغرب / غروب الشمس"},{en:"in need",ar:"محتاج"}]},
-{title:"Working from a Café",text:"Omar is a freelance translator. Last year he worked from home, but he often felt lonely and found it hard to concentrate. So this year he decided to work from a small café near his flat three mornings a week. He says the background noise actually helps him focus, and he has met other freelancers there. However, there are some disadvantages. The Wi-Fi is sometimes slow, and he spends more money on coffee than he expected. To solve the first problem, he now downloads the files he needs before he leaves home. He still works at home in the afternoons, when he needs complete silence for phone calls with clients.",questions:[{q:"Why did Omar stop working only from home?",options:["His flat was too small","He felt lonely and couldn't concentrate","His internet stopped","His clients asked him"],a:1,why:"كان حاسس بالوحدة وصعب يركّز.",ev:"he often felt lonely and found it hard to concentrate"},{q:"How often does he work at the café?",options:["Every day","Three mornings a week","At weekends","Once a month"],a:1,why:"تلات أيام الصبح في الأسبوع.",ev:"three mornings a week"},{q:"How does he deal with the slow Wi-Fi?",options:["He changes café","He downloads files before leaving home","He uses his phone","He complains to the owner"],a:1,why:"بينزّل الملفات من البيت قبل ما ينزل.",ev:"downloads the files he needs before he leaves home"},{q:"Why does he work at home in the afternoons?",options:["The café closes","He needs silence for calls","He is tired","It is cheaper"],a:1,why:"محتاج هدوء تام لمكالمات العملاء.",ev:"he needs complete silence for phone calls"}],words:[{en:"freelance",ar:"عمل حر"},{en:"concentrate",ar:"يركّز"},{en:"disadvantages",ar:"عيوب"}]},
-{title:"A Phone Call about a Course",text:"Receptionist: Good morning, City Language Centre. How can I help? Hassan: Hi, I'm calling about the evening English course for professionals. Receptionist: Of course. The next course starts on the fifth of March and runs for ten weeks. Classes are on Mondays and Wednesdays from six to eight. Hassan: That sounds good. Is there a placement test? Receptionist: Yes, it's online and takes about forty minutes. You can do it any time before the first of March. Hassan: And how much does it cost? Receptionist: It's nine hundred dirhams, but there's a ten per cent discount if you register this week. Hassan: Great, I'll register today then.",questions:[{q:"When does the course start?",options:["The first of March","The fifth of March","The tenth of March","Next Monday"],a:1,why:"الكورس بيبدأ 5 مارس. أول مارس ده آخر ميعاد لاختبار تحديد المستوى.",ev:"starts on the fifth of March"},{q:"How many hours of class are there each week?",options:["Two","Four","Six","Ten"],a:1,why:"يومين في الأسبوع × ساعتين (من 6 لـ 8) = 4 ساعات.",ev:"Mondays and Wednesdays from six to eight"},{q:"How long is the placement test?",options:["Ten minutes","About forty minutes","Two hours","One week"],a:1,why:"الاختبار أونلاين وبياخد حوالي 40 دقيقة.",ev:"takes about forty minutes"},{q:"Why will Hassan register today?",options:["The course is full","To get a discount","The test is today","His boss asked him"],a:1,why:"فيه خصم 10% لو سجّل الأسبوع ده.",ev:"ten per cent discount if you register this week"}],words:[{en:"placement test",ar:"اختبار تحديد مستوى"},{en:"register",ar:"يسجّل"},{en:"discount",ar:"خصم"}]}];
+{title:"A New Teacher's First Week",text:"Ahmed started his new job as an Islamic Education teacher at an international school last Sunday. On his first day, he met the principal and his new colleagues, who were very welcoming. He was a little nervous because all of his lessons are taught in English. However, he had prepared carefully. He wrote a clear lesson plan for every class and practised explaining key terms, such as prayer, fasting and charity, in simple English. By Wednesday, he felt much more confident. His students enjoyed the stories he told from the Seerah, and several parents sent emails to thank him. At the end of the week, the principal gave him some positive feedback and one suggestion: to use more group activities. Ahmed decided to try this the following week.",questions:[{q:"Why was Ahmed nervous?",options:["He didn't like his colleagues","His lessons are in English","He was late","He had no lesson plan"],a:1,why:"كان متوترًا لأن كل حصصه بالإنجليزية.",ev:"all of his lessons are taught in English"},{q:"When did he start to feel more confident?",options:["On Sunday","By Wednesday","At the end of the month","After the principal's visit"],a:1,why:"By Wednesday يعني بحلول يوم الأربعاء.",ev:"By Wednesday, he felt much more confident"},{q:"What did the students enjoy?",options:["Group games","Stories from the Seerah","Homework","Tests"],a:1,why:"الطلاب استمتعوا بقصص السيرة.",ev:"His students enjoyed the stories he told from the Seerah"},{q:"What did the principal suggest?",options:["More homework","Shorter lessons","More group activities","More emails to parents"],a:2,why:"الاقتراح الوحيد كان استخدام أنشطة جماعية أكثر.",ev:"to use more group activities"}],words:[{en:"welcoming",ar:"مرحِّب"},{en:"confident",ar:"واثق"},{en:"suggestion",ar:"اقتراح"}]},
+{title:"The Job Interview",text:"Sara had an interview for a teaching position at nine o'clock, so she left home at eight to avoid the traffic. When she arrived, the receptionist asked her to wait for ten minutes. The interview panel had three people: the principal, the head of department and a parent representative. They asked her why she wanted the job, how she dealt with difficult students and how she used technology in class. Sara gave clear examples from her previous school. At the end, she asked them two questions about training opportunities and class sizes. The principal smiled and said that they would contact her by Friday. On Thursday afternoon, Sara received an email offering her the job.",questions:[{q:"Why did Sara leave home early?",options:["She wanted breakfast","To avoid the traffic","The receptionist called her","She forgot the time"],a:1,why:"خرجت مبكرًا لتتفادى الازدحام.",ev:"to avoid the traffic"},{q:"How many people were on the interview panel?",options:["Two","Three","Four","Five"],a:1,why:"كانوا ثلاثة: المدير ورئيس القسم وممثل أولياء الأمور.",ev:"The interview panel had three people"},{q:"What did Sara ask about?",options:["Salary and holidays","Training and class sizes","Uniform and parking","Exams and homework"],a:1,why:"سألت عن فرص التدريب وعدد الطلاب في الفصل.",ev:"training opportunities and class sizes"},{q:"When did she get the job offer?",options:["On Friday morning","On Thursday afternoon","During the interview","The next week"],a:1,why:"وصلتها الرسالة عصر الخميس، قبل الموعد الذي ذكروه.",ev:"On Thursday afternoon, Sara received an email"}],words:[{en:"panel",ar:"لجنة"},{en:"avoid",ar:"يتفادى"},{en:"previous",ar:"سابق"}]},
+{title:"A Message from the Principal",text:"Dear staff, I would like to remind you that next Tuesday is our Parents' Evening. It will start at four o'clock and finish at seven. Each teacher will have a table in the main hall, and every meeting should last no longer than ten minutes. Please prepare a short report for each student, including one strength and one area for improvement. If a parent needs more time, please book a separate meeting for the following week. Light refreshments will be served in the staff room from three thirty. Finally, please remember that this is a chance to build good relationships with families, so try to start every conversation with something positive. Thank you for your hard work.",questions:[{q:"How long should each meeting be?",options:["Five minutes","No more than ten minutes","Half an hour","One hour"],a:1,why:"no longer than ten minutes = لا يزيد على 10 دقائق.",ev:"no longer than ten minutes"},{q:"What should the report include?",options:["Only the exam marks","One strength and one area for improvement","The student's attendance","A list of homework"],a:1,why:"في التقرير نقطة قوة ونقطة تحتاج إلى تحسين.",ev:"one strength and one area for improvement"},{q:"What should a teacher do if a parent needs more time?",options:["Continue the meeting","Ask the principal","Book another meeting next week","Send an email"],a:2,why:"يحجز اجتماعًا منفصلًا في الأسبوع التالي.",ev:"book a separate meeting for the following week"},{q:"How should teachers start each conversation?",options:["With the problems","With the marks","With something positive","With a question"],a:2,why:"طلب المدير البدء بشيء إيجابي.",ev:"start every conversation with something positive"}],words:[{en:"remind",ar:"يذكّر"},{en:"refreshments",ar:"مشروبات ووجبات خفيفة"},{en:"improvement",ar:"تحسين"}]},
+{title:"Explaining Ramadan to a Class",text:"Ms Amal teaches a class of eight-year-olds from many different countries. Before Ramadan, she wanted all her students to understand what it means. She started by showing a picture of the moon and asked the children what they noticed. Then she explained that Muslims fast from dawn until sunset, which means no food or drink during the day. One boy asked if children also have to fast. Ms Amal explained that young children do not have to, but some like to try for a few hours. She also talked about kindness and giving to people in need, because Ramadan is not only about food. At the end, the class made a big poster called 'Ways to Be Kind', and every student added one idea.",questions:[{q:"How did Ms Amal start the lesson?",options:["With a video","With a picture of the moon","With a story","With a quiz"],a:1,why:"بدأت بصورة القمر وسألتهم عمّا لاحظوه.",ev:"showing a picture of the moon"},{q:"What did the boy ask?",options:["Why Muslims pray","If children have to fast","When Eid is","What sunset means"],a:1,why:"سأل هل يجب على الأطفال أن يصوموا.",ev:"if children also have to fast"},{q:"According to the text, Ramadan is also about…",options:["Sleeping late","Kindness and giving","Travelling","Shopping"],a:1,why:"قالت المعلمة إن رمضان ليس عن الطعام فقط، بل عن الرحمة والعطاء.",ev:"kindness and giving to people in need"},{q:"What did the class make at the end?",options:["A cake","A poster","A video","A letter"],a:1,why:"صنعوا ملصقًا كبيرًا اسمه Ways to Be Kind.",ev:"made a big poster"}],words:[{en:"dawn",ar:"الفجر"},{en:"sunset",ar:"المغرب / غروب الشمس"},{en:"in need",ar:"محتاج"}]},
+{title:"Working from a Café",text:"Omar is a freelance translator. Last year he worked from home, but he often felt lonely and found it hard to concentrate. So this year he decided to work from a small café near his flat three mornings a week. He says the background noise actually helps him focus, and he has met other freelancers there. However, there are some disadvantages. The Wi-Fi is sometimes slow, and he spends more money on coffee than he expected. To solve the first problem, he now downloads the files he needs before he leaves home. He still works at home in the afternoons, when he needs complete silence for phone calls with clients.",questions:[{q:"Why did Omar stop working only from home?",options:["His flat was too small","He felt lonely and couldn't concentrate","His internet stopped","His clients asked him"],a:1,why:"كان يشعر بالوحدة ويصعب عليه التركيز.",ev:"he often felt lonely and found it hard to concentrate"},{q:"How often does he work at the café?",options:["Every day","Three mornings a week","At weekends","Once a month"],a:1,why:"ثلاثة أيام صباحًا في الأسبوع.",ev:"three mornings a week"},{q:"How does he deal with the slow Wi-Fi?",options:["He changes café","He downloads files before leaving home","He uses his phone","He complains to the owner"],a:1,why:"يحمّل الملفات قبل أن يغادر البيت.",ev:"downloads the files he needs before he leaves home"},{q:"Why does he work at home in the afternoons?",options:["The café closes","He needs silence for calls","He is tired","It is cheaper"],a:1,why:"يحتاج إلى هدوء تام لمكالمات العملاء.",ev:"he needs complete silence for phone calls"}],words:[{en:"freelance",ar:"عمل حر"},{en:"concentrate",ar:"يركّز"},{en:"disadvantages",ar:"عيوب"}]},
+{title:"A Phone Call about a Course",text:"Receptionist: Good morning, City Language Centre. How can I help? Hassan: Hi, I'm calling about the evening English course for professionals. Receptionist: Of course. The next course starts on the fifth of March and runs for ten weeks. Classes are on Mondays and Wednesdays from six to eight. Hassan: That sounds good. Is there a placement test? Receptionist: Yes, it's online and takes about forty minutes. You can do it any time before the first of March. Hassan: And how much does it cost? Receptionist: It's nine hundred dirhams, but there's a ten per cent discount if you register this week. Hassan: Great, I'll register today then.",questions:[{q:"When does the course start?",options:["The first of March","The fifth of March","The tenth of March","Next Monday"],a:1,why:"تبدأ الدورة في 5 مارس. أما أول مارس فهو آخر موعد لاختبار تحديد المستوى.",ev:"starts on the fifth of March"},{q:"How many hours of class are there each week?",options:["Two","Four","Six","Ten"],a:1,why:"يومان في الأسبوع × ساعتين (من 6 إلى 8) = 4 ساعات.",ev:"Mondays and Wednesdays from six to eight"},{q:"How long is the placement test?",options:["Ten minutes","About forty minutes","Two hours","One week"],a:1,why:"الاختبار على الإنترنت ويستغرق نحو 40 دقيقة.",ev:"takes about forty minutes"},{q:"Why will Hassan register today?",options:["The course is full","To get a discount","The test is today","His boss asked him"],a:1,why:"هناك خصم 10% إذا سجّل هذا الأسبوع.",ev:"ten per cent discount if you register this week"}],words:[{en:"placement test",ar:"اختبار تحديد مستوى"},{en:"register",ar:"يسجّل"},{en:"discount",ar:"خصم"}]}];
 const trNoAI=()=>NOAI;const trErr=(e,m)=>aiErr(e,m);
 const FALL={title:"A New Teacher's First Week",text:"Ahmed started his new job as an Islamic Education teacher at an international school last Sunday. On his first day, he met the principal and his new colleagues, who were very welcoming. He was a little nervous because all of his lessons are taught in English. However, he had prepared carefully. He wrote a clear lesson plan for every class and practised explaining key terms, such as prayer, fasting and charity, in simple English. By Wednesday, he felt much more confident. His students enjoyed the stories he told from the Seerah, and several parents sent emails to thank him. At the end of the week, the principal gave him some positive feedback and one suggestion: to use more group activities. Ahmed decided to try this the following week.",questions:[{q:"Why was Ahmed nervous?",options:["He didn't like his colleagues","His lessons are in English","He was late","He had no lesson plan"],a:1},{q:"What did the students enjoy?",options:["Group games","Stories from the Seerah","Homework","Tests"],a:1},{q:"What did the principal suggest?",options:["More homework","Shorter lessons","More group activities","More emails to parents"],a:2}],words:[{en:"welcoming",ar:"مرحِّب"},{en:"confident",ar:"واثق"},{en:"suggestion",ar:"اقتراح"}]};
 let L=null,lAns=0,lOk=0,lPlays=0,lSi=0,lIdx=0,lPeek=false;
 const lSents=t=>(String(t).match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean);
-function lInfo(){const n=lSents(L?L.text:"").length;$("lInfo").textContent=lAns===(L&&L.questions||[]).length&&lAns?"":`🎧 سمعت النص ${lPlays} مرة. ركّز وجاوب، وحاول ما تفتحش النص غير لما تخلص الأسئلة.`;$("lLine").textContent=`🔁 جملة جملة (${Math.min(lSi+1,n)} من ${n})`}
+function lInfo(){const n=lSents(L?L.text:"").length;$("lInfo").textContent=lAns===(L&&L.questions||[]).length&&lAns?"":`${lPlays?`مرات الاستماع: ${lPlays}`:"لم تستمع إلى النص بعد"}. حاول ألا تفتح النص قبل أن تنهي الأسئلة.`;$("lLine").textContent=`جملة جملة (${Math.min(lSi+1,n)} من ${n})`}
 function showL(x){L=x;lAns=0;lOk=0;lPlays=0;lSi=0;lPeek=false;$("lTitle").textContent=x.title||"";$("lText").textContent=x.text||"";$("lText").classList.add("hide");$("lShow").textContent="أظهر النص";$("lScore").textContent="";
  $("lWords").innerHTML=(x.words||[]).map(w=>`<span class="tag" style="background:var(--pri2);color:var(--ink);margin:2px"><span class="en" style="display:inline">${esc(w.en)}</span> = ${esc(w.ar)}</span>`).join("");
  $("lQs").innerHTML=(x.questions||[]).map((q,i)=>`<p class="en" style="font-weight:700;margin:14px 0 4px">${i+1}. ${esc(q.q)}</p>`+(q.options||[]).map((o,j)=>`<button data-l="${i}" data-j="${j}">${esc(o)}</button>`).join("")+`<div id="lx${i}" style="direction:rtl;text-align:right;margin:2px 0 6px"></div>`).join("");lInfo()}
@@ -394,9 +401,9 @@ function lMarked(){let h=esc(L.text);(L.questions||[]).forEach(q=>{if(q.ev){cons
 $("lQs").onclick=e=>{const b=e.target.closest("[data-l]");if(!b||b.disabled)return;const i=+b.dataset.l,q=L.questions[i],ok=+b.dataset.j===q.a;
  $("lQs").querySelectorAll(`[data-l="${i}"]`).forEach(x=>{x.disabled=true;if(+x.dataset.j===q.a)x.classList.add("r")});
  if(ok){lOk++;addXP(10,"فهم")}else b.classList.add("w");lAns++;
- $("lx"+i).innerHTML=`<b style="color:${ok?"var(--ok)":"var(--acc)"}">${ok?"✅ صح":"❌ الإجابة الصح: "+esc((q.options||[])[q.a]||"")}</b>${q.why?" · "+esc(q.why):""}${q.ev?`<div class="en mut" dir="ltr" style="text-align:left;font-size:14px">📍 “${esc(q.ev)}” <button class="spk" data-say="${esc(q.ev)}" aria-label="استمع">🔊</button></div>`:""}`;
+ $("lx"+i).innerHTML=`<b class="${ok?"tOk":"tNo"}">${ok?I("ok")+"صحيح":I("x")+"الإجابة الصحيحة: "+esc((q.options||[])[q.a]||"")}</b>${q.why?" · "+esc(q.why):""}${q.ev?`<div class="en mut" dir="ltr" style="text-align:left;font-size:14px">“${esc(q.ev)}” <button class="spk" data-say="${esc(q.ev)}" aria-label="استمع">${I("vol")}</button></div>`:""}`;
  if(lAns===L.questions.length){const pc=Math.round(lOk/lAns*100);let m=`النتيجة: ${lOk} من ${lAns} (${pc}%)`;
-  if(!lPeek&&lOk===lAns){m+=" 🏆 فهمت كله بالسمع بس! +15";addXP(15,"استماع ممتاز")}else if(pc<60)m+=" · اسمع النص تاني «جملة جملة» وركّز على الأماكن المعلَّمة بالأصفر.";
+  if(!lPeek&&lOk===lAns){m+=" · فهمت النص كله بالسمع وحده: +15";addXP(15,"استماع ممتاز")}else if(pc<60)m+=" · استمع إلى النص مرة ثانية «جملة جملة» وركّز على المواضع المظلّلة.";
   $("lScore").textContent=m;$("lText").innerHTML=lMarked();$("lText").classList.remove("hide");$("lShow").textContent="أخفِ النص";lInfo();
   S.lr=S.lr||[];S.lr.push({d:today(),s:lOk,n:lAns,p:lPlays,peek:lPeek?1:0});S.lr=S.lr.slice(-60);save()}};
 $("lNew").onclick=async()=>{const bank=()=>{lIdx=(lIdx+1)%LB.length;showL(LB[lIdx]);$("lScore").textContent=`نص من بنك النصوص (${lIdx+1} من ${LB.length}).`+(sample?"":" للنصوص الجديدة بلا حدود: "+trNoAI())};
@@ -404,23 +411,23 @@ $("lNew").onclick=async()=>{const bank=()=>{lIdx=(lIdx+1)%LB.length;showL(LB[lId
  const d=planDay(curDay());$("lNew").disabled=true;$("lScore").textContent="جارٍ تجهيز نص جديد...";
  try{const x=await sample.json(`Write a short English text for LISTENING comprehension practice for an adult Arabic (Egyptian) speaker with a good (B1-B2) level who wants professional fluency and plans to teach Islamic Education in English. Today's topic: "${d.h}" (${d.g}). Vary the format (a dialogue, a voicemail, an announcement, an email read aloud, a short story). 140-190 words, natural, with specific details (times, numbers, reasons, names) that a careful listener must catch.
 Write 5 comprehension questions that test real understanding, not just word matching: 2 detail questions, 1 about a reason (why), 1 inference (what can we understand / what will probably happen), 1 about the main idea or the speaker's attitude. Each has 4 plausible options and exactly one correct answer; vary the correct index.
-For each question add "why": a short explanation in Egyptian Arabic of why the answer is correct (mention any trap), and "ev": the exact short phrase copied word-for-word from the text that proves the answer.
+For each question add "why": a short explanation in simple Modern Standard Arabic (no dialect) of why the answer is correct (mention any trap), and "ev": the exact short phrase copied word-for-word from the text that proves the answer.
 Return ONLY JSON: {"title": string, "text": string, "questions": [{"q": string, "options": [4 strings], "a": 0-3, "why": string, "ev": string}], "words": [4 useful words from the text, each {"en": string, "ar": Arabic meaning}]}`,{modelTier:"default",cache:false});
   if(x&&x.text&&Array.isArray(x.questions)&&x.questions.length)showL(x);else bank();
- }catch(e){bank();$("lScore").textContent=trErr(e,"تعذّر تجهيز نص جديد، فاديتك نص من البنك.")}$("lNew").disabled=false};
+ }catch(e){bank();$("lScore").textContent=trErr(e,"تعذّر تجهيز نص جديد، وهذا نص من البنك.")}$("lNew").disabled=false};
 
 /* dictation helper */
 function hookMic(btn,target,isArea){let on=false,base="";
- btn.onclick=()=>{if(!dict){toast("متصفحك مش بيدعم التعرّف على الصوت. جرّب Chrome أو Edge، أو اكتب بإيدك.");return}if(on){dict.stop().catch(()=>{});return}
+ btn.onclick=()=>{if(!dict){toast("متصفحك لا يدعم التعرّف على الصوت. جرّب Chrome أو Edge، أو اكتب بيدك.");return}if(on){dict.stop().catch(()=>{});return}
   base=target.value?target.value.trim()+" ":"";
-  micT={partial:t=>{target.value=base+t},final:t=>{base+=t+" ";target.value=base},state:st=>{on=st==="listening";btn.textContent=on?"⏹ إيقاف":(isArea?"🎤 تحدّث":"🎤");btn.classList.toggle("acc",on)}};
-  dict.start().catch(e=>{if(e&&e.code==="not_granted"){btn.classList.add("hide");toast("اسمح بالميكروفون من إعدادات المتصفح، أو اكتب بإيدك.")}else toast("تعذّر تشغيل الميكروفون، جرّب تاني أو اكتب بإيدك.")})}}
+  micT={partial:t=>{target.value=base+t},final:t=>{base+=t+" ";target.value=base},state:st=>{on=st==="listening";lab(btn,on?"stop":"mic",on?(isArea?"إيقاف":""):isArea?"تحدّث":"");btn.classList.toggle("acc",on)}};
+  dict.start().catch(e=>{if(e&&e.code==="not_granted"){btn.classList.add("hide");toast("اسمح بالميكروفون من إعدادات المتصفح، أو اكتب بيدك.")}else toast("تعذّر تشغيل الميكروفون، حاول مرة أخرى أو اكتب بيدك.")})}}
 
 /* chat */
 const MODES={story:"the narrator and all the characters of an interactive story. The learner is the hero: an Arabic-speaking teacher who has just arrived in London to start a job teaching Islamic Education at an international school. Each turn, describe the scene in 2-3 vivid sentences (airport, taxi, finding a flat, meeting the principal, first lesson, a parent, a staff party...), have a character speak to the learner, and end with a situation the learner must respond to in English. Move the story forward each turn, adding small surprises.",interview:"a school principal interviewing the learner for a job as an Islamic Education teacher at an international school where lessons are taught in English. Ask one realistic interview question at a time, including follow-ups, teaching scenarios and questions about explaining Islamic concepts to students.",general:"an HR manager interviewing the learner for a professional job. Ask one common interview question at a time with natural follow-ups.",small:"a friendly new colleague chatting at work during a coffee break. Keep it casual and ask about the learner.",meeting:"a team leader running a short work meeting about planning a school event. Ask the learner for opinions and updates, and sometimes disagree politely.",parent:"a parent meeting the learner, who is their child's Islamic Education teacher, to discuss the child's progress and some concerns."};
 let conv=[];
-function renderChat(){$("chat").innerHTML=conv.map(m=>m.r==="ai"?`<div class="msg ai"><div class="en">${esc(m.t)}</div><button class="spk" data-say="${esc(m.t)}" aria-label="استمع">🔊</button>${m.fix?`<div class="fix">✍️ ${esc(m.note||"")}${m.fixed?`<div class="en">${esc(m.fixed)}</div>`:""}</div>`:""}</div>`:`<div class="msg me en">${esc(m.t)}</div>`).join("")||`<p class="mut">اضغط «ابدأ من جديد» لتبدأ المحادثة.</p>`;$("chat").scrollTop=1e6}
-async function turn(){if(!sample){conv.push({r:"ai",t:"AI chat needs an AI key (free Gemini or Claude). Add it in the «تقدّمي» tab."});renderChat();return}
+function renderChat(){$("startChat").textContent=conv.length?"ابدأ من جديد":"ابدأ المحادثة";$("chat").innerHTML=conv.map(m=>m.r==="ai"?`<div class="msg ai"><div class="en">${esc(m.t)}</div><button class="spk" data-say="${esc(m.t)}" aria-label="استمع">${I("vol")}</button>${m.fix?`<div class="fix">${esc(m.note||"")}${m.fixed?`<div class="en">${esc(m.fixed)}</div>`:""}</div>`:""}</div>`:`<div class="msg me en">${esc(m.t)}</div>`).join("")||`<p class="mut">لا توجد رسائل بعد. اضغط «ابدأ المحادثة» لتظهر هنا.</p>`;$("chat").scrollTop=1e6}
+async function turn(){if(!sample){conv.push({r:"ai",t:"AI chat needs an AI key (free Gemini or Claude). Add it in "+WHERE+", المدرّب الذكي."});renderChat();return}
  $("csend").disabled=true;$("startChat").disabled=true;conv.push({r:"ai",t:"..."});renderChat();
  const tr=conv.slice(0,-1).map(m=>(m.r==="ai"?"Coach: ":"Learner: ")+m.t).join("\n");
  try{const r=await sample.json(`Role-play for English practice. You play ${MODES[$("mode").value]}
@@ -442,7 +449,7 @@ $("grp").innerHTML=Object.entries(GN).map(([k,v])=>`<option value="${k}">${v}</o
 let cur=null;
 function dueList(){const t=dayNum(today()),g=$("grp").value;return V.filter(v=>(g==="all"||v[0]===g)&&introduced(v)).filter(v=>{const c=S.cards[v[1]];return !c||c.due<=t})}
 function nextCard(){const l=dueList();$("card").classList.remove("flip");$("due").textContent="المستحق اليوم: "+l.length;
- if(!l.length){cur=null;$("cw").textContent="✓";$("ca").textContent="";$("ce").textContent="";$("cdone").textContent="أنهيت مراجعة اليوم في هذه المجموعة. عُد غدًا!";return}
+ if(!l.length){cur=null;$("cw").textContent="";$("ca").textContent="";$("ce").textContent="";$("cdone").textContent="أنهيت مراجعة اليوم في هذه المجموعة. الكلمات تعود غدًا.";return}
  $("cdone").textContent="";cur=l[Math.floor(Math.random()*Math.min(l.length,5))];$("cw").textContent=cur[1];$("ca").textContent=cur[2];$("ce").textContent=cur[3]}
 const flip=()=>{if(cur)$("card").classList.toggle("flip")};
 $("card").onclick=flip;$("card").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
@@ -455,7 +462,7 @@ $("yes").onclick=()=>grade(true);$("no").onclick=()=>grade(false);
 let ti=0,tc=0;
 function renderTest(){const m=$("mcq");
  if(ti>=MCQ.length){const lv=tc>=11?"C1":tc>=9?"B2":tc>=6?"B1":"A2";S.tests.push({d:today(),s:tc});save();addXP(tc*5,"اختبار");
-  m.innerHTML=`<div class="lesson"><span class="score">${tc}/${MCQ.length}</span><p>مستواك التقريبي في القواعد: <b class="en" style="display:inline">${lv}</b></p><p class="mut">هذا اختبار سريع للقواعد والمفردات فقط. التحدّث يُقاس في تبويب «تحدّث».</p><button id="again">أعِد الاختبار</button></div>`;
+  m.innerHTML=`<div class="lesson"><span class="score">${tc}/${MCQ.length}</span><p>مستواك التقريبي في القواعد: <b class="en" style="display:inline">${lv}</b></p><p class="mut">هذا اختبار سريع للقواعد والمفردات فقط. التحدّث يُقاس في شاشة «تحدّث واكتب».</p><button id="again">أعِد الاختبار</button></div>`;
   $("again").onclick=()=>{ti=0;tc=0;renderTest()};return}
  const[q,o]=MCQ[ti];m.innerHTML=`<p class="mut">سؤال ${ti+1} من ${MCQ.length}</p><p class="q en">${esc(q)}</p>`+o.map((x,i)=>`<button data-o="${i}">${esc(x)}</button>`).join("")}
 $("mcq").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||b.disabled)return;const a=MCQ[ti][2],i=+b.dataset.o;
@@ -465,66 +472,67 @@ renderTest();
 
 /* progress */
 function renderProgress(){const dd=buildPlan().filter(p=>dayDone(p.i)).length;
- const known=Object.values(S.cards).filter(c=>c.b>=3).length,sc=S.scores,avg=sc.length?(sc.reduce((a,b)=>a+b.s,0)/sc.length).toFixed(1):"–",lt=S.tests[S.tests.length-1];
- $("stats").innerHTML=[["أيام مكتملة",dd+"/"+plen()],["كلمات ثابتة",known+"/"+V.length],["متوسط التحدّث",avg],["آخر اختبار",lt?lt.s+"/12":"–"],["فهم المسموع والمقروء",S.lr&&S.lr.length?Math.round(100*S.lr.reduce((a,b)=>a+b.s,0)/S.lr.reduce((a,b)=>a+b.n,0))+"%":"–"],["جمل إملاء",S.dict||0]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join("");
- $("bars").innerHTML=sc.length?sc.slice(-10).map(s=>`<div class="bar"><span class="en">${esc(s.d.slice(5))}</span><i style="width:${s.s*9}%"></i><b>${esc(s.s)}</b></div>`).join(""):`<p class="mut">لا توجد درجات بعد. ابدأ من تبويب «تحدّث».</p>`;
+ const known=Object.values(S.cards).filter(c=>c.b>=3).length,sc=S.scores,avg=sc.length?(sc.reduce((a,b)=>a+b.s,0)/sc.length).toFixed(1):"",lt=S.tests[S.tests.length-1];
+ $("stats").innerHTML=[["أيام مكتملة",dd?dd+"/"+plen():""],["كلمات ثابتة",known?known+"/"+V.length:""],["متوسط التحدّث",avg],["آخر اختبار",lt?lt.s+"/12":""],["فهم المسموع والمقروء",S.lr&&S.lr.length?Math.round(100*S.lr.reduce((a,b)=>a+b.s,0)/S.lr.reduce((a,b)=>a+b.n,0))+"%":""],["جمل إملاء",S.dict||""]].map(([a,b])=>`<div>${a}${b?`<b>${esc(b)}</b>`:`<b class="nil">لا يوجد بعد</b>`}</div>`).join("");
+ $("bars").innerHTML=sc.length?sc.slice(-10).map(s=>`<div class="bar"><span class="en">${esc(s.d.slice(5))}</span><i style="width:${s.s*9}%"></i><b>${esc(s.s)}</b></div>`).join(""):`<p class="mut">لا توجد درجات بعد. أجب عن سؤال بصوتك لتظهر درجاتك هنا.</p><button class="ghost" data-to="speak">أجب عن سؤال</button>`;
  $("start").value=S.start;apiShow();bkShow()}
 $("start").onchange=e=>{if(e.target.value){S.start=e.target.value;PC=null;save();sel=curDay();renderToday()}};
 let rs=0;$("reset").onclick=()=>{if(!rs){rs=1;$("reset").textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{rs=0;$("reset").textContent="إعادة ضبط التقدّم"},4000);return}
  S={start:today(),tasks:{},cards:{},scores:[],tests:[],xp:0,days:{},badges:[]};hud();save();rs=0;$("reset").textContent="إعادة ضبط التقدّم";sel=1;renderToday();renderProgress();nextCard()};
-function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getItem(AK)}catch(e){}if(k)$("apiRemember").checked=kept;$("apiState").textContent=k?"✓ مفتاح "+(keyKind(k)==="gemini"?"Gemini (مجاني)":"Claude")+" ينتهي بـ "+k.slice(-4)+(kept?"، محفوظ على الجهاز ده.":"، لحد ما تقفل التطبيق.")+" المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
- $("aiNote").textContent=sample?"":"التصحيح الذكي يحتاج مفتاح الذكاء الاصطناعي من تبويب «تقدّمي»."}
+function apiShow(){const k=getKey();let kept=false;try{kept=!!localStorage.getItem(AK)}catch(e){}if(k)$("apiRemember").checked=kept;$("apiState").textContent=k?"مفتاح "+(keyKind(k)==="gemini"?"Gemini (مجاني)":"Claude")+" ينتهي بـ "+k.slice(-4)+(kept?"، محفوظ على هذا الجهاز.":"، حتى تغلق التطبيق.")+" المدرّب الذكي مفعّل.":"لا يوجد مفتاح. الميزات الذكية متوقفة، وكل الباقي يعمل.";
+ $("aiNote").innerHTML=sample?"":`<span>التصحيح الذكي يحتاج مفتاح الذكاء الاصطناعي.</span> <button class="ghost" data-to="${PHONE.matches?"settings":"progress"}">أضف المفتاح</button>`}
 $("apiSave").onclick=()=>{const k=$("apiKey").value.trim();if(!k)return;try{sessionStorage.setItem(AK,k);if($("apiRemember").checked)localStorage.setItem(AK,k);else localStorage.removeItem(AK)}catch(e){}$("apiKey").value="";sample=mkSample();apiShow();toast("تم حفظ المفتاح")};
 $("apiDel").onclick=()=>{try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}sample=null;apiShow()};
-$("apiTest").onclick=async()=>{const o=$("apiTestOut"),b=$("apiTest");sample=mkSample();if(!sample){o.textContent="مفيش مفتاح محفوظ. الصقه فوق ودوس «حفظ» الأول.";return}
- b.disabled=true;o.textContent="بجرّب المفتاح…";const t0=Date.now();
- try{const r=await sample.json('Reply with exactly this JSON: {"ok":true,"word":"مرحبا"}');o.textContent="✅ المفتاح شغّال ("+((Date.now()-t0)/1000).toFixed(1)+" ثانية). المدرّب الذكي جاهز."}
- catch(e){o.textContent="❌ "+(e&&e.code==="bad_key"?"جوجل رفضت المفتاح.":e&&e.code==="rate_limited"?"وصلت للحد المجاني مؤقتًا.":e&&e.code==="day_limit"?"وصلت للحد اليومي.":"حصل خطأ.")+"\nالتفاصيل: "+((e&&(e.detail||e.message))||e)}
+$("apiTest").onclick=async()=>{const o=$("apiTestOut"),b=$("apiTest");sample=mkSample();if(!sample){o.textContent="لا يوجد مفتاح محفوظ. الصقه في الخانة ثم اضغط «حفظ» أولًا.";return}
+ b.disabled=true;o.textContent="جارٍ تجربة المفتاح…";const t0=Date.now();
+ try{const r=await sample.json('Reply with exactly this JSON: {"ok":true,"word":"مرحبا"}');o.textContent="المفتاح يعمل ("+((Date.now()-t0)/1000).toFixed(1)+" ثانية). المدرّب الذكي جاهز."}
+ catch(e){o.textContent=(e&&e.code==="bad_key"?"رفضت Google المفتاح.":e&&e.code==="rate_limited"?"وصلت إلى الحد المجاني مؤقتًا.":e&&e.code==="day_limit"?"وصلت إلى الحد اليومي.":"حدث خطأ.")+"\nالتفاصيل: "+((e&&(e.detail||e.message))||e)}
  b.disabled=false};
 $("apiRemember").onchange=e=>{const k=getKey();if(!k)return;try{if(e.target.checked)localStorage.setItem(AK,k);else{localStorage.removeItem(AK);sessionStorage.setItem(AK,k)}}catch(_){}apiShow()};
 /* ===== backup ===== */
-function bkShow(){$("bkState").textContent=S.lastBackup?"آخر نسخة احتياطية: "+S.lastBackup:"لسه ما عملتش نسخة احتياطية."}
-$("bkOut").onclick=()=>{S.lastBackup=today();save();const b=new Blob([JSON.stringify({app:"eng15",v:1,at:new Date().toISOString(),data:S})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="english-progress-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);bkShow();toast("اتحفظت النسخة الاحتياطية")};
+function bkShow(){$("bkState").textContent=S.lastBackup?"آخر نسخة احتياطية: "+S.lastBackup:"لا توجد نسخة احتياطية بعد."}
+$("bkOut").onclick=()=>{S.lastBackup=today();save();const b=new Blob([JSON.stringify({app:"eng15",v:1,at:new Date().toISOString(),data:S})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="english-progress-"+today()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);bkShow();toast("حُفظت النسخة الاحتياطية")};
 $("bkIn").onclick=()=>$("bkFile").click();
 $("bkFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{if(f.size>5e6)throw 0;const raw=await f.text();if(/<\s*[a-z!\/]/i.test(raw))throw 0;const x=JSON.parse(raw);const d=x&&x.app==="eng15"?x.data:x;
   if(!isObj(d)||!isDay(d.start))throw 0;const ok=cleanState(d,true);
-  if(!confirm("هيتم استبدال تقدّمك الحالي بالنسخة دي. متأكد؟"))return;localStorage.setItem(KEY,JSON.stringify(ok));location.reload()}
- catch(_){toast("الملف ده مش نسخة احتياطية صالحة")}};
+  if(!confirm("سيُستبدل تقدّمك الحالي بهذه النسخة. هل أنت متأكد؟"))return;localStorage.setItem(KEY,JSON.stringify(ok));location.reload()}
+ catch(_){toast("هذا الملف ليس نسخة احتياطية صالحة")}};
 /* ===== install as app (PWA) ===== */
 let instEv=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("installBtn").classList.remove("hide")});
 $("installBtn").onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$("installBtn").classList.add("hide")};
-window.addEventListener("appinstalled",()=>{$("installBtn").classList.add("hide");toast("اتثبّت التطبيق 🎉")});
+window.addEventListener("appinstalled",()=>{$("installBtn").classList.add("hide");toast("ثُبّت التطبيق")});
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 /* ===== gamification ===== */
 const TITLES=["مبتدئ واعد","متعلّم نشيط","متحدّث واثق","محاور ماهر","محترف صاعد","محترف","خبير","أسطورة"];
 const lvlOf=x=>Math.floor(Math.sqrt((x||0)/60))+1, lvlXP=n=>60*(n-1)*(n-1);
-const PRAISE=["ممتاز!","رائع!","أحسنت!","Perfect!","Great job!","كذا المحترفين!","Nice one!"];
-const BADGES=[["first","🌱","أول جلسة",s=>(s.sessions||0)>=1],["s3","🔥","3 أيام متتالية",s=>streak()>=3],["s7","🏆","أسبوع كامل",s=>streak()>=7],["x500","⭐","500 نقطة",s=>(s.xp||0)>=500],["x2000","💎","2000 نقطة",s=>(s.xp||0)>=2000],["perfect","🎯","جلسة بلا أخطاء",s=>s.perfect],["rush20","⚡","20 في السباق",s=>(s.rush||0)>=20],["w30","📚","30 كلمة ثابتة",s=>Object.values(s.cards).filter(c=>c.b>=3).length>=30],["talk","🎤","أول مقابلة",s=>(s.chats||0)>=5],["s15","👑","15 يومًا",s=>Object.keys(s.days||{}).length>=15]];
+const PRAISE=["ممتاز!","رائع!","أحسنت!","Perfect!","Great job!","هكذا يفعل المحترفون","Nice one!"];
+const BADGES=[["first","sprout","أول جلسة",s=>(s.sessions||0)>=1],["s3","flame","3 أيام متتالية",s=>streak()>=3],["s7","cup","أسبوع كامل",s=>streak()>=7],["x500","star","500 نقطة",s=>(s.xp||0)>=500],["x2000","gem","2000 نقطة",s=>(s.xp||0)>=2000],["perfect","target","جلسة بلا أخطاء",s=>s.perfect],["rush20","zap","20 في السباق",s=>(s.rush||0)>=20],["w30","books","30 كلمة ثابتة",s=>Object.values(s.cards).filter(c=>c.b>=3).length>=30],["talk","mic","أول مقابلة",s=>(s.chats||0)>=5],["s15","crown","15 يومًا",s=>Object.keys(s.days||{}).length>=15]];
 let actx=null;
 function tone(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[660,880]:[220,180]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ok?"sine":"triangle";g.gain.setValueAtTime(.12,t+i*.09);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.18);o.connect(g).connect(actx.destination);o.start(t+i*.09);o.stop(t+i*.09+.2)})}catch(e){}}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2700)}
-function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=["#ff6b4a","#0b5563","#1f9d6b","#ffd84a","#7fd0dc"];for(let i=0;i<50;i++){const e=document.createElement("i");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+"s";document.body.append(e);setTimeout(()=>e.remove(),2600)}}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=["#8a5a12","#c8963e","#dfb264","#0b5563","#83c5cf"];for(let i=0;i<50;i++){const e=document.createElement("i");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=c[i%5];e.style.animationDelay=Math.random()*.6+"s";document.body.append(e);setTimeout(()=>e.remove(),2600)}}
 function streak(){const d=S.days||{},g=S.goal||100;let n=0,t=dayNum(today());const k=x=>{const z=new Date(x*864e5);return z.getFullYear()+"-"+String(z.getMonth()+1).padStart(2,"0")+"-"+String(z.getDate()).padStart(2,"0")};
  if(!((d[k(t)]||0)>=g))t--;while((d[k(t)]||0)>=g){n++;t--}return n}
 function addXP(n,why){if(!n)return;n=Math.round(n);const before=lvlOf(S.xp),g=S.goal||100,td=today();S.days=S.days||{};const was=S.days[td]||0;
  S.xp=(S.xp||0)+n;S.days[td]=was+n;save();hud();
- if(was<g&&S.days[td]>=g){toast("🔥 حققت هدف اليوم! السلسلة: "+streak()+" يوم");confetti()}
- else if(lvlOf(S.xp)>before){toast("🎉 مستوى جديد: "+TITLES[Math.min(TITLES.length-1,lvlOf(S.xp)-1)]);confetti()}
+ if(was<g&&S.days[td]>=g){toast("حققت هدف اليوم. أيام متتالية: "+streak());confetti()}
+ else if(lvlOf(S.xp)>before){toast("مستوى جديد: "+TITLES[Math.min(TITLES.length-1,lvlOf(S.xp)-1)]);confetti()}
  else if(why)toast("+"+n+" نقطة · "+why);
  checkBadges()}
-function checkBadges(){S.badges=S.badges||[];BADGES.forEach(([id,ic,nm,f])=>{if(!S.badges.includes(id)&&f(S)){S.badges.push(id);save();setTimeout(()=>{toast("🏅 وسام جديد: "+nm);confetti()},900)}})}
+function checkBadges(){S.badges=S.badges||[];BADGES.forEach(([id,ic,nm,f])=>{if(!S.badges.includes(id)&&f(S)){S.badges.push(id);save();setTimeout(()=>{toast("وسام جديد: "+nm);confetti()},900)}})}
 function hud(){const x=S.xp||0,l=lvlOf(x),g=S.goal||100,td=(S.days||{})[today()]||0,st=streak();
- $("hud").innerHTML=`<span>🔥 ${st}</span><span>⭐ ${esc(x)}</span><span>المستوى ${l}</span>`;
+ $("hud").innerHTML=`<span>${I("flame")}${st}</span><span>${I("star")}${esc(x)}</span><span>المستوى ${l}</span>`;
  if(!$("ring"))return;$("ring").style.setProperty("--p",Math.min(100,td/g*100));$("gNum").textContent=td;$("gOf").textContent="/"+g+" نقطة اليوم";
  $("lvlName").textContent="المستوى "+l+": "+TITLES[Math.min(TITLES.length-1,l-1)];
  const a=lvlXP(l),b=lvlXP(l+1);$("xpFill").style.width=((x-a)/(b-a)*100)+"%";$("xpTxt").textContent=(b-x)+" نقطة للمستوى التالي";
- const h=new Date().getHours();$("greet").textContent=(h<12?"صباح الخير يا حسين":"مساء الخير يا حسين")+(st?` · سلسلتك ${st} يوم، لا تقطعها!`:" · ابدأ سلسلتك اليوم");
+ $("greet").textContent=st?`أيام متتالية: ${st}`:"لا توجد أيام متتالية بعد";
  $("rushBest").textContent=S.rush?"أفضل نتيجة: "+S.rush:"";
  const cd=curDay();$("tDay").textContent=cd;$("tTitle").textContent=planDay(cd).h;
- $("badges").innerHTML=BADGES.map(([id,ic,nm])=>`<div class="${(S.badges||[]).includes(id)?"got":""}"><b>${ic}</b>${nm}</div>`).join("")}
+ $("badges").innerHTML=BADGES.map(([id,ic,nm])=>`<div class="${(S.badges||[]).includes(id)?"got":""}"><b>${I(ic)}</b>${nm}</div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-to]");if(b)location.hash=b.dataset.to});
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.m){$("mode").value=b.dataset.m;location.hash="talk";conv=[];turn()}else location.hash=b.dataset.go});
 
 /* extra grammar for sessions */
@@ -551,12 +559,12 @@ function startSession(ws){POOL=Array.isArray(ws)&&ws.length>=4?ws:null;const its
 $("goSession").onclick=startSession;
 $("gQuit").onclick=()=>{clearInterval(G&&G.tm);G=null;location.hash="play"};
 function opts(it){return `<div class="opts">${it.opts.map((o,i)=>`<button data-k="${i}" class="${it.oen?"en":""}">${esc(o)}</button>`).join("")}</div>`}
-function showItem(){const it=G.items[G.i];$("gFb").className="gfb";$("gProg").style.width=(G.i/G.items.length*100)+"%";$("gCombo").textContent=G.combo>=2?"×"+G.combo+" 🔥":"";
+function showItem(){const it=G.items[G.i];$("gFb").className="gfb";$("gProg").style.width=(G.i/G.items.length*100)+"%";$("gCombo").textContent=G.combo>=2?"×"+G.combo:"";
  let h=`<p class="mut">${it.hint}</p>`;
- if(it.listen)h+=`<div class="row" style="margin:14px 0"><button id="rp" class="big" style="width:auto;padding:18px 26px;margin:0">🔊</button><button id="rs" class="ghost">🐢</button></div>`+opts(it);
- else if(it.type==="order")h+=`<div class="row" style="margin-bottom:10px"><button class="spk" data-say="${esc(it.s)}" aria-label="استمع">🔊</button></div><div class="chips ansl" id="ansl"></div><div class="chips" id="pool">${it.words.map((w,i)=>`<button data-w="${i}">${esc(w)}</button>`).join("")}</div><button id="ordOk" class="acc" style="margin-top:14px;width:100%">تحقّق</button>`;
- else if(it.type==="speak")h+=`<p class="gq en">${esc(it.s)} <button class="spk" data-say="${esc(it.s)}" aria-label="استمع">🔊</button></p><div class="row"><button id="sMic" class="big" style="width:auto;margin:0;padding:16px 28px">🎤 تحدّث</button><button id="sSkip" class="ghost">لا أستطيع الآن</button></div><p id="heard" class="en mut" style="margin-top:12px"></p>`;
- else h+=`<p class="gq ${it.en?"en":"ar"}">${esc(it.q)} ${it.say&&it.type==="meaning"?`<button class="spk" data-say="${esc(it.say)}" aria-label="استمع">🔊</button>`:""}</p>`+opts(it);
+ if(it.listen)h+=`<div class="row" style="margin:14px 0"><button id="rp" class="big" style="width:auto;padding:18px 26px;margin:0">${I("vol")}</button><button id="rs" class="ghost" aria-label="أبطأ">${I("slow")}</button></div>`+opts(it);
+ else if(it.type==="order")h+=`<div class="row" style="margin-bottom:10px"><button class="spk" data-say="${esc(it.s)}" aria-label="استمع">${I("vol")}</button></div><div class="chips ansl" id="ansl"></div><div class="chips" id="pool">${it.words.map((w,i)=>`<button data-w="${i}">${esc(w)}</button>`).join("")}</div><button id="ordOk" class="acc" style="margin-top:14px;width:100%">تحقّق</button>`;
+ else if(it.type==="speak")h+=`<p class="gq en">${esc(it.s)} <button class="spk" data-say="${esc(it.s)}" aria-label="استمع">${I("vol")}</button></p><div class="row"><button id="sMic" class="big" style="width:auto;margin:0;padding:16px 28px">${I("mic")}تحدّث</button><button id="sSkip" class="ghost">لا أستطيع الآن</button></div><p id="heard" class="en mut" style="margin-top:12px"></p>`;
+ else h+=`<p class="gq ${it.en?"en":"ar"}">${esc(it.q)} ${it.say&&it.type==="meaning"?`<button class="spk" data-say="${esc(it.say)}" aria-label="استمع">${I("vol")}</button>`:""}</p>`+opts(it);
  $("gBody").innerHTML=h;$("gBody").classList.remove("pop","shake");
  if(it.listen){say(it.s);$("rp").onclick=()=>say(it.s);$("rs").onclick=()=>{try{const u=new SpeechSynthesisUtterance(it.s);u.lang="en-US";u.rate=.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
  if(it.type==="meaning")say(it.v[1]);
@@ -564,10 +572,10 @@ function showItem(){const it=G.items[G.i];$("gFb").className="gfb";$("gProg").st
   $("pool").onclick=e=>{const b=e.target.closest("[data-w]");if(b&&!ans.includes(+b.dataset.w)){ans.push(+b.dataset.w);draw()}};
   $("ansl").onclick=e=>{const b=e.target.closest("[data-a]");if(b){ans.splice(+b.dataset.a,1);draw()}};
   $("ordOk").onclick=()=>{if(!ans.length)return;const u=ans.map(i=>it.words[i]).join(" ");answer(u===it.s,it.s)}}
- if(it.type==="speak"){let heard="";const sUns=new Set();$("sSkip").onclick=()=>{G.i++;next()};
+ if(it.type==="speak"){let heard="",sOn=false;const sUns=new Set();$("sSkip").onclick=()=>{G.i++;next()};
   $("sMic").onclick=()=>{if(!dict){answer(false,it.s);return}
-   micT={partial:t=>{$("heard").textContent=heard+t},final:(t,x)=>{heard+=t+" ";unsureSet(t,x).forEach(w=>sUns.add(w));$("heard").textContent=heard},state:s=>{$("sMic").textContent=s==="listening"?"⏹ انتهيت":"🎤 تحدّث";if(s==="idle"&&heard){const a=it.s.split(" ").map(norm).filter(Boolean),u=heard.split(/\s+/).map(norm);const ok=a.filter(w=>u.includes(w)&&!sUns.has(w)).length/a.length,un=a.filter(w=>u.includes(w)&&sUns.has(w));answer(ok>=.7,it.s,Math.round(ok*100)+"% من الكلمات واضحة · سمعت: «"+heard.trim()+"»"+(un.length?" · مش متأكد من: "+un.join(", "):""))}}};
-   if($("sMic").textContent.includes("⏹")){dict.stop().catch(()=>{});return}
+   micT={partial:t=>{$("heard").textContent=heard+t},final:(t,x)=>{heard+=t+" ";unsureSet(t,x).forEach(w=>sUns.add(w));$("heard").textContent=heard},state:s=>{sOn=s==="listening";lab($("sMic"),sOn?"stop":"mic",sOn?"انتهيت":"تحدّث");if(s==="idle"&&heard){const a=it.s.split(" ").map(norm).filter(Boolean),u=heard.split(/\s+/).map(norm);const ok=a.filter(w=>u.includes(w)&&!sUns.has(w)).length/a.length,un=a.filter(w=>u.includes(w)&&sUns.has(w));answer(ok>=.7,it.s,Math.round(ok*100)+"% من الكلمات واضحة · سمعت: «"+heard.trim()+"»"+(un.length?" · كلمات غير مؤكدة: "+un.join(", "):""))}}};
+   if(sOn){dict.stop().catch(()=>{});return}
    dict.start().catch(()=>{$("heard").textContent="لم أستطع تشغيل الميكروفون، اضغط «لا أستطيع الآن»."})}}}
 $("gBody").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.disabled||!G)return;const it=G.items[G.i];
  $("gBody").querySelectorAll("[data-k]").forEach(x=>{x.disabled=true;if(x.textContent===it.a)x.classList.add("r")});
@@ -578,28 +586,28 @@ function answer(ok,a,extra){const it=G.items[G.i];S.acc=S.acc||{};const r=S.acc[
  if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);const p=10+Math.min(10,(G.combo-1)*2);G.xp+=p;$("gBody").classList.add("pop")}
  else{G.combo=0;G.wrong++;$("gBody").classList.add("shake");if(!it.retry&&G.items.length<16)G.items.push(Object.assign({},it,{retry:1}))}
  const f=$("gFb");f.className="gfb on "+(ok?"ok":"no");
- f.innerHTML=`<p>${ok?pick(PRAISE)+(G.combo>=3?" سلسلة "+G.combo+" 🔥":""):"الإجابة الصحيحة:"}</p>${ok?"":`<p class="en" style="font-weight:600">${esc(a)}</p>`}${extra?`<p style="font-weight:400;font-size:15px">${esc(extra)}</p>`:""}<button id="gNext">متابعة</button>`;
+ f.innerHTML=`<p>${ok?pick(PRAISE)+(G.combo>=3?" · صحيحة على التوالي: "+G.combo:""):"الإجابة الصحيحة:"}</p>${ok?"":`<p class="en" style="font-weight:600">${esc(a)}</p>`}${extra?`<p style="font-weight:400;font-size:15px">${esc(extra)}</p>`:""}<button id="gNext">متابعة</button>`;
  if(!ok&&it.say)say(it.say);if(ok&&it.type==="order")say(it.s);
  $("gNext").onclick=()=>{G.i++;next()};$("gNext").focus();save()}
 function next(){if(G.i<G.items.length){showItem();return}
  const perfect=G.wrong===0,bonus=30+(perfect?20:0);G.xp+=bonus;S.sessions=(S.sessions||0)+1;if(perfect)S.perfect=1;
  $("gProg").style.width="100%";$("gCombo").textContent="";$("gFb").className="gfb";
- const n=G.items.length;$("gBody").innerHTML=`<div style="text-align:center"><p style="font-size:64px;margin:0">${perfect?"🏆":"🎉"}</p><h2>${perfect?"جلسة مثالية!":"أنهيت الجلسة!"}</h2>
+ const n=G.items.length;$("gBody").innerHTML=`<div class="gfin">${I(perfect?"cup":"done")}<h2>${perfect?"جلسة بلا أخطاء":"أنهيت الجلسة"}</h2>
  <div class="stats"><div>النقاط<b>+${G.xp}</b></div><div>الدقة<b>${Math.round(G.ok/n*100)}%</b></div><div>أطول سلسلة<b>${G.best}</b></div></div>
- <p class="mut">${G.wrong?"الأخطاء رجعت لك مرة ثانية في نفس الجلسة، وكلماتها أُضيفت لمراجعة اليوم.":"ولا خطأ واحد. استمر!"}</p>
+ <p class="mut">${G.wrong?"عادت إليك الأسئلة التي أخطأت فيها في الجلسة نفسها، وأُضيفت كلماتها إلى مراجعة اليوم.":"لم تخطئ في أي سؤال."}</p>
  <div class="row" style="justify-content:center"><button id="again2" class="acc">جلسة أخرى</button><button id="home2" class="ghost">الرئيسية</button></div></div>`;
  confetti();const x=G.xp;G=null;addXP(x,"");$("again2").onclick=startSession;$("home2").onclick=()=>location.hash="play"}
 
 /* word rush */
 function startRush(){G={kind:"r",sc:0,combo:0,t:60};location.hash="game";$("gFb").className="gfb";rushQ();
  G.tm=setInterval(()=>{if(!G)return;G.t--;$("gProg").style.width=(G.t/60*100)+"%";if(G.t<=0){clearInterval(G.tm);rushEnd()}},1000)}
-function rushQ(){const v=pick(V),it={v,a:v[2],opts:shuf([v[2],...others(v,2,3)])};G.cur=it;$("gCombo").textContent=G.combo>=3?"×"+G.combo+" 🔥":"";
- $("gBody").innerHTML=`<p class="mut">⚡ ${G.sc} صحيحة · ${G.t} ثانية</p><p class="gq en">${esc(v[1])}</p>`+opts(it);
+function rushQ(){const v=pick(V),it={v,a:v[2],opts:shuf([v[2],...others(v,2,3)])};G.cur=it;$("gCombo").textContent=G.combo>=3?"×"+G.combo:"";
+ $("gBody").innerHTML=`<p class="mut">${G.sc?`إجابات صحيحة: ${G.sc}`:"لا إجابات صحيحة بعد"} · ${G.t} ثانية</p><p class="gq en">${esc(v[1])}</p>`+opts(it);
  $("gBody").querySelectorAll("[data-k]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(!G)return;const ok=b.textContent===it.a;tone(ok);
   if(ok){G.sc++;G.combo++}else{G.combo=0;G.t=Math.max(1,G.t-3);S.cards[v[1]]={b:0,due:dayNum(today())}}
   b.classList.add(ok?"r":"w");setTimeout(()=>G&&G.t>0&&rushQ(),ok?250:700)})}
 function rushEnd(){const sc=G.sc,best=S.rush||0;if(sc>best)S.rush=sc;G=null;$("gProg").style.width="0";
- $("gBody").innerHTML=`<div style="text-align:center"><p style="font-size:64px;margin:0">⚡</p><h2>${sc} كلمة في دقيقة!</h2><p class="mut">${sc>best?"رقم قياسي جديد 🎉":"أفضل نتيجة لك: "+best}</p><div class="row" style="justify-content:center"><button id="r2" class="acc">مرة أخرى</button><button id="h2" class="ghost">الرئيسية</button></div></div>`;
+ $("gBody").innerHTML=`<div class="gfin">${I("zap")}<h2>${sc?`كلمات صحيحة في دقيقة: ${sc}`:"لا توجد كلمات صحيحة هذه المرة"}</h2><p class="mut">${sc>best?"رقم قياسي جديد":"أفضل نتيجة لك: "+best}</p><div class="row" style="justify-content:center"><button id="r2" class="acc">مرة أخرى</button><button id="h2" class="ghost">الرئيسية</button></div></div>`;
  if(sc>best)confetti();addXP(sc*5,"سباق الكلمات");$("r2").onclick=startRush;$("h2").onclick=()=>location.hash="play"}
 $("goRush").onclick=startRush;
 
@@ -619,8 +627,8 @@ $("voice").onchange=()=>{S.voice=S.voice||{};S.voice[P().id]=$("voice").value;sa
 $("vTest").onclick=()=>speakAs("Hi Hussein, I'm "+P().n+". Is my voice okay for you?");
 let CL=[],inCall=false,busy=false,heard="",micOn=false;
 function cstate(t,cls){$("cState").textContent=t;$("ava").className="ava"+(cls?" "+cls:"")}
-function drawLog(){$("cLog").innerHTML=CL.map(m=>m.r==="ai"?`<div class="msg ai"><b>${esc(P().ar)}</b><div class="en">${esc(m.t)}</div><button class="spk" data-say="${esc(m.t)}" aria-label="استمع">🔊</button></div>`:
- `<div class="msg me"><div class="en">${esc(m.t)}</div>${m.fixed||m.note?`<div class="fix" style="color:#e6f4f6">✍️ ${esc(m.note||"")}${m.fixed?`<div class="en" style="background:rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;margin-top:4px;color:#fff">${esc(m.fixed)}</div>`:""}</div>`:m.ok?`<div class="fix" style="color:#e6f4f6">✅ ${esc(m.ok)}</div>`:""}</div>`).join("");$("cLog").scrollTop=1e6}
+function drawLog(){$("cLog").innerHTML=CL.map(m=>m.r==="ai"?`<div class="msg ai"><b>${esc(P().ar)}</b><div class="en">${esc(m.t)}</div><button class="spk" data-say="${esc(m.t)}" aria-label="استمع">${I("vol")}</button></div>`:
+ `<div class="msg me"><div class="en">${esc(m.t)}</div>${m.fixed||m.note?`<div class="fix" style="color:#e6f4f6">${esc(m.note||"")}${m.fixed?`<div class="en" style="background:rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;margin-top:4px;color:#fff">${esc(m.fixed)}</div>`:""}</div>`:m.ok?`<div class="fix" style="color:#e6f4f6">${I("ok")}${esc(m.ok)}</div>`:""}</div>`).join("");$("cLog").scrollTop=1e6}
 const FEM=/female|woman|samantha|karen|serena|moira|tessa|victoria|fiona|zira|libby|sonia|jenny|aria|hazel|susan|kate|amy|joanna|salli|kendra|kimberly|allison|natasha|clara|michelle|martha|catherine|shelley|sandy|flo|grandma|ava|emma|olivia|maisie|mia/i;
 const MAL=/\bmale|daniel|alex\b|fred|oliver|george|ryan|guy|david|mark|james|thomas|arthur|rishi|aaron|tom\b|brian|matthew|joey|justin|eddy|reed|rocko|grandpa|ralph|albert|gordon|lee\b/i;
 let VOX=[];function loadVox(){try{VOX=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){VOX=[]}}
@@ -635,12 +643,12 @@ function fillVoice(){if(!$("voice"))return;const p=P(),k=voiceKey(p),w=p.f?"f":"
 function stopAll(){try{speechSynthesis.cancel()}catch(e){}}
 let spkId=0;
 async function speakAs(t,pp){if(!t||micOn||rOn)return;const my=++spkId,p=pp||P(),k=voiceKey(p),rate=$("slow").checked?.8:1;stopAll();
- cstate(p.ar+(p.f?" تتكلم...":" يتكلم..."),"speak");
+ cstate(p.ar+(p.f?" تتحدث...":" يتحدث..."),"speak");
  await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t),v=VOX.find(x=>x.name===k.slice(2));u.lang=v?v.lang:"en-GB";if(v)u.voice=v;else u.pitch=p.f?1.25:.85;u.rate=rate*.95;
   let done=false;const fin=()=>{if(!done){done=true;clearInterval(iv);res()}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
   const iv=setInterval(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)fin()},400);setTimeout(fin,t.length*150+3000)}catch(e){res()}});
- if(my===spkId&&!micOn)cstate("دورك، اضغط 🎤 وتكلم","")}
-async function aiTurn(){if(!sample){cstate("المكالمة تحتاج مفتاح الذكاء الاصطناعي، أضفه من تبويب «تقدّمي»","");return}
+ if(my===spkId&&!micOn)cstate("دورك: اضغط الميكروفون وتحدّث","")}
+async function aiTurn(){if(!sample){cstate("المكالمة تحتاج مفتاح الذكاء الاصطناعي، أضفه من "+WHERE,"");return}
  busy=true;$("talkBtn").disabled=true;cstate(P().ar+(P().f?" تفكّر...":" يفكّر..."),"think");
  const p=P(),t=T(),tr=CL.map(m=>(m.r==="ai"?p.n+": ":"Learner: ")+m.t).join("\n");
  try{const r=await sample.json(`You are on a VOICE call, speaking English with a learner. You are ${p.p}
@@ -661,8 +669,8 @@ $("talkBtn").onclick=()=>{if(!dict||busy)return;
  try{speechSynthesis.cancel()}catch(e){}
  heard="";$("live").textContent="";
  micT={partial:t=>{$("live").textContent=heard+t},final:t=>{heard+=t+" ";$("live").textContent=heard},
-  state:s=>{micOn=s==="listening";$("talkBtn").classList.toggle("on",micOn);$("talkBtn").textContent=micOn?"⏹":"🎤";
-   if(micOn)cstate("أسمعك... اضغط ⏹ لما تخلص","listen");else{const h=heard.trim()||$("live").textContent.trim();$("live").textContent="";heard="";if(h)userSays(h);else if(!busy)cstate("ما سمعتك، اضغط 🎤 وحاول مرة ثانية","")}}};
+  state:s=>{micOn=s==="listening";$("talkBtn").classList.toggle("on",micOn);lab($("talkBtn"),micOn?"stop":"mic");
+   if(micOn)cstate("أسمعك... اضغط زر الإيقاف عندما تنتهي","listen");else{const h=heard.trim()||$("live").textContent.trim();$("live").textContent="";heard="";if(h)userSays(h);else if(!busy)cstate("لم أسمعك. اضغط الميكروفون وحاول مرة أخرى","")}}};
  dict.start().catch(e=>{cstate(e&&e.code==="not_granted"?"اسمح بالميكروفون، أو اكتب ردك في الأسفل":"تعذّر تشغيل الميكروفون","")})};
 $("cTxtGo").onclick=()=>{if(!inCall){$("callGo").click();return}userSays($("cTxt").value);$("cTxt").value=""};
 $("cTxt").onkeydown=e=>{if(e.key==="Enter")$("cTxtGo").click()};
@@ -670,20 +678,20 @@ const CALLMIN=300;let cT0=0,cIv=null,endArm=0,got5=false;
 const mmss=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
 function callSecs(){return cT0?Math.floor((Date.now()-cT0)/1000):0}
 function startTimer(){cT0=Date.now();got5=false;endArm=0;$("cTimer").classList.remove("hide","done");clearInterval(cIv);
- cIv=setInterval(()=>{const x=callSecs();$("cTimer").textContent="⏱ "+mmss(x)+(x<CALLMIN?" / 05:00":" ✓");
-  if(x>=CALLMIN&&!got5){got5=true;$("cTimer").classList.add("done");toast("🎉 أكملت 5 دقائق مع "+P().ar+"! كمّل لو تحب");addXP(40);confetti()}},1000)}
+ cIv=setInterval(()=>{const x=callSecs();$("cTimer").textContent=mmss(x)+(x<CALLMIN?" / 05:00":"");
+  if(x>=CALLMIN&&!got5){got5=true;$("cTimer").classList.add("done");toast("أكملت 5 دقائق مع "+P().ar+". يمكنك أن تواصل");addXP(40);confetti()}},1000)}
 $("callEnd").onclick=async()=>{const left=CALLMIN-callSecs();
- if(inCall&&left>0&&Date.now()-endArm>5000){endArm=Date.now();cstate("باقي "+mmss(left)+" على الـ 5 دقائق. كمّل! أو اضغط ✕ مرة ثانية للإنهاء","");return}
+ if(inCall&&left>0&&Date.now()-endArm>5000){endArm=Date.now();cstate("باقي "+mmss(left)+" من 5 دقائق. واصل، أو اضغط زر الإنهاء مرة ثانية","");return}
  clearInterval(cIv);inCall=false;try{speechSynthesis.cancel()}catch(e){}if(micOn)dict.stop().catch(()=>{});
- ["talkBtn","callEnd"].forEach(x=>$(x).classList.add("hide"));$("callGo").classList.remove("hide");$("callGo").textContent="📞 مكالمة جديدة";$("who").disabled=$("topic").disabled=false;cstate("انتهت المكالمة","");
+ ["talkBtn","callEnd"].forEach(x=>$(x).classList.add("hide"));$("callGo").classList.remove("hide");lab($("callGo"),"phone","مكالمة جديدة");$("who").disabled=$("topic").disabled=false;cstate("انتهت المكالمة","");
  const mine=CL.filter(m=>m.r==="me");if(mine.length<2||!sample)return;const f=$("cSum");f.className="fb on";f.textContent="جارٍ تجهيز ملخّص مكالمتك...";
  try{const r=await sample.json(`Here is a voice-call practice transcript between an English coach character and an Arabic-speaking learner (speech-to-text, ignore punctuation).
 ${CL.map(m=>(m.r==="ai"?"Coach: ":"Learner: ")+m.t).join("\n")}
 Return ONLY JSON: {"score": integer 1-10 for the learner's English in this call, "level": CEFR estimate, "good_ar": one sentence in Arabic on what he did well, "fixes": up to 5 of his most important mistakes as [{"wrong": his words, "right": natural correction}], "phrases": 3 useful natural English phrases he could have used in this conversation, "next_ar": one short Arabic tip for the next call}`,{modelTier:"default"});
   f.innerHTML=`<span class="score">${esc(r.score)}/10</span> <span class="mut en" style="display:inline">${esc(r.level||"")}</span><p>${esc(r.good_ar||"")}</p>
-  ${(r.fixes||[]).length?`<h3>صحّح هذه</h3>`+r.fixes.map(x=>`<div class="en"><s style="color:var(--acc)">${esc(x.wrong)}</s><br>✓ ${esc(x.right)} <button class="spk" data-say="${esc(x.right)}" aria-label="استمع">🔊</button></div>`).join(""):""}
-  <h3>عبارات تستخدمها المرة القادمة</h3>${(r.phrases||[]).map(x=>`<div class="en">${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">🔊</button></div>`).join("")}
-  <p>💡 ${esc(r.next_ar||"")}</p>`;
+  ${(r.fixes||[]).length?`<h3>صحّح هذه</h3>`+r.fixes.map(x=>`<div class="en"><s class="tNo">${esc(x.wrong)}</s><br>${esc(x.right)} <button class="spk" data-say="${esc(x.right)}" aria-label="استمع">${I("vol")}</button></div>`).join(""):""}
+  <h3>عبارات تستخدمها المرة القادمة</h3>${(r.phrases||[]).map(x=>`<div class="en">${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">${I("vol")}</button></div>`).join("")}
+  <p>${esc(r.next_ar||"")}</p>`;
   S.calls=(S.calls||0)+1;S.scores.push({d:today(),s:+r.score||0,q:-1});save();addXP(30+(+r.score||0)*3,"مكالمة");
  }catch(e){f.textContent="تعذّر تجهيز الملخّص."}};
 
@@ -709,38 +717,38 @@ function htoks(text,u){return toks(text).map(rk).filter(h=>h&&!FILL.test(h)).map
 function unsureSet(top,x){const s=new Set();if(!x)return s;const T=toks(top).map(rk).filter(Boolean);
  if(x.conf>0&&x.conf<.6)T.forEach(h=>{if(h.length>=4)s.add(h)});
  (x.alts||[]).slice(1).map(a=>toks(a).map(rk).filter(Boolean)).filter(a=>a.length&&Math.abs(a.length-T.length)<=2).forEach(a=>{const A=new Set(a);T.forEach(h=>{if(h.length>=4&&!A.has(h))s.add(h)})});return s}
-let WT={w:"",ok:0};
+let WT={w:"",ok:0},wtOn=false;
 function wordTest(word){word=String(word).replace(/[^A-Za-z0-9'’-]/g,"");if(!word)return;if(WT.w!==word)WT={w:word,ok:0};
  let P=$("wtP");if(!P){P=document.createElement("div");P.id="wtP";document.body.appendChild(P)}
- P.innerHTML=`<div class="row" style="justify-content:space-between"><b>🔍 اختبار الكلمة لوحدها</b><button class="ghost" id="wtX" aria-label="إغلاق">✕</button></div>
- <div class="w"></div><p class="mut" style="margin:4px 0 8px;font-size:14px">من غير جملة حواليها التطبيق ما يقدرش يخمّن الكلمة، فده اختبار أدق لنطقك.</p>
- <div class="row" style="justify-content:center;gap:10px"><button class="ghost" id="wtS">🔊 اسمعها</button><button class="acc" id="wtM">🎤 قولها</button></div><div class="res" id="wtR"></div>`;
+ P.innerHTML=`<div class="row" style="justify-content:space-between"><b>اختبار الكلمة وحدها</b><button class="ghost" id="wtX" aria-label="إغلاق">${I("x")}</button></div>
+ <div class="w"></div><p class="mut" style="margin:4px 0 8px;font-size:14px">بدون جملة حولها لا يستطيع التطبيق تخمين الكلمة، لذلك هذا اختبار أدق لنطقك.</p>
+ <div class="row" style="justify-content:center;gap:10px"><button class="ghost" id="wtS">${I("vol")}استمع</button><button class="acc" id="wtM">${I("mic")}انطقها</button></div><div class="res" id="wtR"></div>`;
  P.querySelector(".w").textContent=word;
  $("wtX").onclick=()=>{try{if(dict)dict.stop().catch(()=>{})}catch(e){}P.remove()};
  $("wtS").onclick=()=>say(word);
- $("wtM").onclick=()=>{const R=$("wtR");if(!dict){R.textContent="الميكروفون مش متاح في المتصفح ده.";return}
-  if($("wtM").textContent.includes("⏹")){dict.stop().catch(()=>{});return}
+ $("wtM").onclick=()=>{const R=$("wtR");if(!dict){R.textContent="الميكروفون غير متاح في هذا المتصفح.";return}
+  if(wtOn){dict.stop().catch(()=>{});return}
   try{stopAll(1)}catch(e){}
-  let got="",info=null,live="",done=false;R.textContent="🎙 قول الكلمة مرة واحدة بوضوح...";
+  let got="",info=null,live="",done=false;R.textContent="انطق الكلمة مرة واحدة بوضوح...";
   const judge=()=>{if(done)return;done=true;const heard=(got||live).trim();
-   if(!heard){R.textContent="ما سمعتش حاجة. اضغط 🎤 وقول الكلمة.";return}
+   if(!heard){R.textContent="لم أسمع شيئًا. اضغط «انطقها» وقل الكلمة.";return}
    const H=toks(heard).map(rk).filter(h=>h&&!FILL.test(h)),t=rk(word),hit=H.join("")===t||(H.length<=2&&H.includes(t));
    const conf=info&&info.conf>0?Math.round(info.conf*100):0,alts=info?[...new Set((info.alts||[]).slice(1).filter(a=>rk(a.replace(/\s+/g,""))!==rk(heard.replace(/\s+/g,""))))].slice(0,3):[];
    const unsure=hit&&info&&((conf&&conf<70)||alts.length&&!alts.every(a=>toks(a).map(rk).includes(t)));
    const q=x=>`«<span class="en">${esc(x)}</span>»`;
-   let m;if(hit&&!unsure){WT.ok++;m=`✅ سمعتك بتقول ${q(heard)}${conf?` (ثقة ${conf}%)`:""}. نطق واضح!${WT.ok>=2?` نجحت ${WT.ok} مرات ورا بعض 💪`:" قولها مرة كمان للتأكيد."}`}
-   else if(hit){WT.ok=0;m=`🟡 سمعتك بتقول ${q(heard)} بس مش متأكد${conf?` (ثقة ${conf}%)`:""}${alts.length?`، ممكن كمان تكون: ${alts.map(q).join("، ")}`:""}. اسمعها 🔊 وقولها أبطأ.`}
-   else{WT.ok=0;m=`❌ سمعتك بتقول ${q(heard)} مش ${q(word)}. اسمعها 🔊 وقلّد النطق وجرّب تاني.`}
+   let m;if(hit&&!unsure){WT.ok++;m=`سمعت ${q(heard)}${conf?` (ثقة ${conf}%)`:""}. نطق واضح.${WT.ok>=2?` محاولات ناجحة متتالية: ${WT.ok}`:" انطقها مرة أخرى للتأكيد."}`}
+   else if(hit){WT.ok=0;m=`سمعت ${q(heard)} لكن بغير تأكد${conf?` (ثقة ${conf}%)`:""}${alts.length?`، وربما تكون: ${alts.map(q).join("، ")}`:""}. استمع إليها ثم انطقها أبطأ.`}
+   else{WT.ok=0;m=`سمعت ${q(heard)} لا ${q(word)}. استمع إليها وقلّد النطق ثم حاول مرة أخرى.`}
    R.innerHTML=m};
-  micT={partial:t=>{live=t;if(t)R.innerHTML=`🎙 <span class="en">${esc(t)}</span>`},
+  micT={partial:t=>{live=t;if(t)R.innerHTML=`<span class="en">${esc(t)}</span>`},
    final:(t,x)=>{got+=" "+t;info=x||null;dict.stop().catch(()=>{})},
-   state:st=>{const on=st==="listening";$("wtM").textContent=on?"⏹ خلاص":"🎤 قولها";if(st==="idle")judge()}};
-  dict.start().catch(e=>{R.textContent=e&&e.code==="not_granted"?"اسمح بالميكروفون الأول.":"تعذّر تشغيل الميكروفون."})};
+   state:st=>{wtOn=st==="listening";const b=$("wtM");if(b)lab(b,wtOn?"stop":"mic",wtOn?"إيقاف":"انطقها");if(st==="idle")judge()}};
+  dict.start().catch(e=>{R.textContent=e&&e.code==="not_granted"?"اسمح باستخدام الميكروفون أولًا.":"تعذّر تشغيل الميكروفون."})};
  say(word)}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-wt]");if(b){e.preventDefault();e.stopPropagation();wordTest(b.dataset.wt)}},true);
 function fillStories(){$("story").innerHTML=SL.map((s,i)=>`<option value="${i}">${esc(s.lv)} · ${esc(s.t)}</option>`).join("")}
 function loadStory(i){const s=SL[i];$("stTitle").textContent=s.t;RW=toks(s.x);RK=RW.map(rk);RS=RW.map(()=>"");rHeard="";rH=[];
- $("stText").innerHTML=RW.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join(" ");$("rFb").className="fb";$("rLive").textContent="";$("rState").textContent="اضغط 🎤 وابدأ القراءة";paint(0)}
+ $("stText").innerHTML=RW.map((w,i)=>`<span data-w="${i}">${esc(w)}</span>`).join(" ");$("rFb").className="fb";$("rLive").textContent="";$("rState").textContent="اضغط الميكروفون وابدأ القراءة";paint(0)}
 function align(H){const st=RW.map(()=>"");let p=0,miss=0;
  for(let k=0;k<H.length;k++){const h=H[k].h;if(p>=RW.length)break;let f=-1;
   for(let j=p;j<Math.min(RW.length,p+4);j++)if(same(RK[j],h)){f=j;break}
@@ -749,27 +757,27 @@ function align(H){const st=RW.map(()=>"");let p=0,miss=0;
  return{st,p}}
 function paint(p){$("stText").querySelectorAll("span").forEach((s,i)=>{s.className=(RS[i]||"")+(i===p&&rOn?" cur":"")})}
 function rUpdate(partial){const a=align(rH.concat(htoks(partial||"")));RS=a.st;paint(a.p);$("rLive").textContent=partial||"";
- const g=RS.filter(x=>x==="g").length,y=RS.filter(x=>x==="y").length;if(rOn)$("rState").textContent=`🎙 أسمعك... ${g} من ${RW.length} كلمة صحيحة${y?` · ${y} مش متأكد منها`:""}`;return a.p}
+ const g=RS.filter(x=>x==="g").length,y=RS.filter(x=>x==="y").length;if(rOn)$("rState").textContent=`أسمعك... ${g} من ${RW.length} كلمة صحيحة${y?` · غير مؤكدة: ${y}`:""}`;return a.p}
 $("story").onchange=()=>loadStory(+$("story").value);
 $("stText").onclick=e=>{const s=e.target.closest("[data-w]");if(s&&!rOn)say(RW[+s.dataset.w].replace(/[^A-Za-z0-9'’ -]/g,""))};
 $("rAgain").onclick=()=>{if(rOn)dict.stop().catch(()=>{});loadStory(+$("story").value)};
 $("rMic").onclick=()=>{if(!dict){$("rState").textContent="الميكروفون غير متاح في هذا المتصفح. افتح الموقع في Chrome أو Edge أو Safari.";return}
  if(rOn){dict.stop().catch(()=>{});return}stopAll();
  micT={partial:t=>rUpdate(t),final:(t,x)=>{rHeard+=" "+t;rH.push(...htoks(t,unsureSet(t,x)));const p=rUpdate("");if(p>=RW.length)dict.stop().catch(()=>{})},
-  state:s=>{rOn=s==="listening";$("rMic").classList.toggle("on",rOn);$("rMic").textContent=rOn?"⏹":"🎤";if(!rOn){rUpdate("");$("rState").textContent=rHeard.trim()?"توقفت. اضغط 🎤 لتكمل، أو «انتهيت» للتقييم":"اضغط 🎤 وابدأ القراءة"}}};
+  state:s=>{rOn=s==="listening";$("rMic").classList.toggle("on",rOn);lab($("rMic"),rOn?"stop":"mic");if(!rOn){rUpdate("");$("rState").textContent=rHeard.trim()?"توقفت. اضغط الميكروفون لتكمل، أو «انتهيت» للتقييم":"اضغط الميكروفون وابدأ القراءة"}}};
  dict.start().catch(e=>{$("rState").textContent=e&&e.code==="not_granted"?"اسمح بالميكروفون لتستخدم اختبار القراءة":"تعذّر تشغيل الميكروفون"})};
 $("rDone").onclick=async()=>{if(rOn){await dict.stop().catch(()=>{})}const a=align(rH);RS=a.st;
  for(let j=a.p;j<RW.length;j++)RS[j]="r";paint(-1);
  const cl=w=>w.replace(/[^A-Za-z0-9'’-]/g,""),g=RS.filter(x=>x==="g").length,yl=RS.filter(x=>x==="y").length,n=RW.length,pc=Math.round(g/n*100),bad=[...new Set(RW.filter((w,i)=>RS[i]==="r").map(cl).filter(Boolean))],uns=[...new Set(RW.filter((w,i)=>RS[i]==="y").map(cl).filter(Boolean))],hard=[...new Set(RW.filter((w,i)=>RS[i]==="g"&&cl(w).length>=7).map(cl))].filter(w=>!uns.includes(w)).slice(0,12);
- if(!rHeard.trim()){$("rState").textContent="لم أسمع قراءة بعد. اضغط 🎤 واقرأ القصة.";loadStory(+$("story").value);return}
+ if(!rHeard.trim()){$("rState").textContent="لم أسمع قراءة بعد. اضغط الميكروفون واقرأ القصة.";loadStory(+$("story").value);return}
  const f=$("rFb");f.className="fb on";
  const chips=(L,c)=>L.map(w=>`<button class="rw ${c}" data-wt="${esc(w)}">${esc(w)}</button>`).join("");
- f.innerHTML=`<span class="score">${pc}%</span> <span class="mut">${g} من ${n} كلمة صحيحة${yl?` · ${yl} 🟡 مش متأكد منها`:""}</span>
- <h3>📝 ده اللي التطبيق سمعه بالظبط</h3><div class="heardBox en">${esc(rHeard.trim())}</div>
- <p class="mut" style="font-size:14px">تنبيه: التعرّف على الصوت بيخمّن الكلمة من الجملة، فساعات يكتب الكلمة صح حتى لو نطقك مش مظبوط. عشان كده اختبر الكلمات المهمة لوحدها 👇 (اضغط أي كلمة)</p>
- ${bad.length?`<h3>❌ كلمات غلط أو اتنطت</h3><div>${chips(bad.slice(0,20),"")}</div>`:"<p>ولا كلمة حمراء! 🏆</p>"}
- ${uns.length?`<h3>🟡 كلمات مش متأكد منها</h3><div>${chips(uns.slice(0,20),"y")}</div>`:""}
- ${hard.length?`<h3>🔍 كلمات صعبة طلعت خضرا، اتأكد منها لوحدها</h3><div>${chips(hard,"g2")}</div>`:""}<div id="mahaFb"><p class="mut">مها تكتب لك ملاحظاتها...</p></div>`;
+ f.innerHTML=`<span class="score">${pc}%</span> <span class="mut">${g} من ${n} كلمة صحيحة${yl?` · غير مؤكدة: ${yl}`:""}</span>
+ <h3>ما سمعه التطبيق</h3><div class="heardBox en">${esc(rHeard.trim())}</div>
+ <p class="warn">تنبيه: التعرّف على الصوت يخمّن الكلمة من الجملة، فقد يكتبها صحيحة مع أن نطقك غير دقيق. لذلك اختبر الكلمات المهمة وحدها: اضغط أي كلمة.</p>
+ ${bad.length?`<h3>كلمات خاطئة أو متروكة</h3><div>${chips(bad.slice(0,20),"")}</div>`:"<p>لا توجد كلمات خاطئة.</p>"}
+ ${uns.length?`<h3>كلمات غير مؤكدة</h3><div>${chips(uns.slice(0,20),"y")}</div>`:""}
+ ${hard.length?`<h3>كلمات صعبة قرأتها صحيحة: اختبرها وحدها</h3><div>${chips(hard,"g2")}</div>`:""}<div id="mahaFb"><p class="mut">مها تكتب لك ملاحظاتها...</p></div>`;
  S.reads=(S.reads||[]);S.reads.push({d:today(),s:pc});S.reads=S.reads.slice(-60);save();addXP(20+Math.round(pc/4),"قراءة");if(pc>=95)confetti();
  const maha=PEOPLE[0];if(!sample){$("mahaFb").innerHTML="";return}
  try{const r=await sample.json(`You are Maha, a warm British-Arab English teacher. Your student Hussein (Arabic speaker, good level) just read this text aloud:
@@ -778,7 +786,7 @@ Speech recognition heard:
 """${rHeard.trim()}"""
 Words marked wrong or skipped: ${bad.join(", ")||"none"}. Words the recogniser was unsure about: ${uns.join(", ")||"none"}. Accuracy ${pc}%. Note: speech recognition is imperfect, so treat a few red words as possible recognition errors, but repeated or similar mistakes are likely pronunciation problems typical of Arabic speakers (p/b, v/f, short vowels, silent letters, -ed endings, consonant clusters).
 Return ONLY JSON: {"spoken": what you say to him out loud, 2-3 short warm sentences in simple English with one specific pronunciation tip, "tips_ar": 2-4 short Arabic tips, each naming the English word and how to say it (e.g. with a simple Arabic-letter guide), "focus": up to 5 English words to practise}`,{modelTier:"default"});
-  $("mahaFb").innerHTML=`<h3>ملاحظات مها <button class="spk" data-say="${esc(r.spoken||"")}" aria-label="استمع">🔊</button></h3><div class="en">${esc(r.spoken||"")}</div><ul>${(r.tips_ar||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
+  $("mahaFb").innerHTML=`<h3>ملاحظات مها <button class="spk" data-say="${esc(r.spoken||"")}" aria-label="استمع">${I("vol")}</button></h3><div class="en">${esc(r.spoken||"")}</div><ul>${(r.tips_ar||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`;
   speakAs(r.spoken||"",maha);
  }catch(e){$("mahaFb").innerHTML=""}};
 $("newStory").onclick=async()=>{if(!sample){$("rState").textContent="القصص الجديدة: "+NOAI;return}$("newStory").disabled=true;$("rState").textContent="مها تكتب لك قصة جديدة...";
@@ -801,14 +809,14 @@ syncMine();
 /* ===== dictionary ===== */
 const isAr=t=>/[؀-ۿ]/.test(t);
 function dRender(r,q){const words=r.entries||[];if(!words.length){$("dOut").innerHTML=`<p class="mut">لم أجد نتيجة لـ «${esc(q)}».</p>`;return}
- $("dOut").innerHTML=words.map((e,i)=>`<div class="dcard" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><div><span class="w en" style="display:inline">${esc(e.en)}</span> <button class="spk" data-say="${esc(e.en)}" aria-label="استمع">🔊</button></div><span class="pos">${esc(e.pos||"")}${e.ipa?` · <span class="en" style="display:inline">${esc(e.ipa)}</span>`:""}</span></div>
+ $("dOut").innerHTML=words.map((e,i)=>`<div class="dcard" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><div><span class="w en" style="display:inline">${esc(e.en)}</span> <button class="spk" data-say="${esc(e.en)}" aria-label="استمع">${I("vol")}</button></div><span class="pos">${esc(e.pos||"")}${e.ipa?` · <span class="en" style="display:inline">${esc(e.ipa)}</span>`:""}</span></div>
  <div class="ar2">${esc(e.ar||"")}</div>${e.say_ar?`<p class="mut" style="margin:0">النطق: ${esc(e.say_ar)}</p>`:""}
- ${(e.examples||[]).map(x=>`<div class="en" style="margin-top:8px">• ${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">🔊</button></div>`).join("")}
- ${e.note_ar?`<p style="margin:8px 0 0">💡 ${esc(e.note_ar)}</p>`:""}
- <div class="row" style="margin-top:10px"><button class="ghost" data-save="${i}">⭐ احفظها في بطاقاتي</button></div></div>`).join("");
+ ${(e.examples||[]).map(x=>`<div class="en" style="margin-top:8px">• ${esc(x)} <button class="spk" data-say="${esc(x)}" aria-label="استمع">${I("vol")}</button></div>`).join("")}
+ ${e.note_ar?`<p style="margin:8px 0 0">${esc(e.note_ar)}</p>`:""}
+ <div class="row" style="margin-top:10px"><button class="ghost" data-save="${i}">${I("star")}احفظها في بطاقاتي</button></div></div>`).join("");
  $("dOut").querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const e=words[+b.dataset.save];S.myWords=S.myWords||[];
   if(!S.myWords.some(w=>w[0].toLowerCase()===e.en.toLowerCase())){S.myWords.push([e.en,e.ar||"",(e.examples||[])[0]||""]);syncMine();save();addXP(3)}
-  b.textContent="✓ محفوظة في «كلماتي»";b.disabled=true})}
+  lab(b,"ok","محفوظة في «كلماتي»");b.disabled=true})}
 async function dSearch(q){q=(q||$("dq").value).trim();if(!q)return;$("dq").value=q;
  S.dHist=[q,...(S.dHist||[]).filter(x=>x!==q)].slice(0,12);save();drawDH();
  const loc=V.filter(v=>isAr(q)?v[2].includes(q):v[1].toLowerCase()===q.toLowerCase());
@@ -818,12 +826,12 @@ async function dSearch(q){q=(q||$("dq").value).trim();if(!q)return;$("dq").value
  try{const r=await sample.json(`You are an English-Arabic dictionary for an Arabic-speaking adult learning professional English. Query: "${q}" (${isAr(q)?"Arabic: give the best English equivalents":"English: explain it"}).
 Return ONLY JSON: {"entries": [1-3 entries, most useful first, each {"en": English word or phrase, "pos": part of speech in Arabic (اسم/فعل/صفة/عبارة...), "ipa": IPA, "say_ar": pronunciation written in Arabic letters, "ar": Arabic meaning(s), short, "examples": 2 natural example sentences (work, school or daily life), "note_ar": optional short Arabic usage note or common mistake, or ""}]}. If the query is misspelled, use the intended word.`,{modelTier:"quick"});
   dRender(r,q)}catch(e){if(!loc.length)$("dOut").innerHTML=`<p class="mut">${esc(aiErr(e,"تعذّر البحث الآن، حاول مرة أخرى."))}</p>`}$("dGo").disabled=false}
-function drawDH(){$("dHist").innerHTML=(S.dHist||[]).map(h=>`<button class="chip2" data-dh="${esc(h)}">${esc(h)}</button>`).join("")||`<span class="mut">لا يوجد بعد</span>`}
+function drawDH(){$("dHist").innerHTML=(S.dHist||[]).map(h=>`<button class="chip2" data-dh="${esc(h)}">${esc(h)}</button>`).join("")||`<span class="mut">لا يوجد بعد. الكلمات التي تبحث عنها تظهر هنا.</span>`}
 $("dHist").onclick=e=>{const b=e.target.closest("[data-dh]");if(b)dSearch(b.dataset.dh)};
 $("dGo").onclick=()=>dSearch();$("dq").onkeydown=e=>{if(e.key==="Enter")dSearch()};drawDH();
 
 /* ===== levels ===== */
-const LV=[["A2","أساسي","جمل يومية بسيطة، المضارع والماضي"],["B1","متوسط","تتكلم عن عملك وخبراتك بوضوح"],["B2","فوق المتوسط","تناقش، تقنع، وتنجح في المقابلة"],["C1","متقدّم","طلاقة مهنية ودقة عالية"],["C2","محترف","تقريبًا مثل المتحدّث الأصلي"]];
+const LV=[["A2","أساسي","جمل يومية بسيطة، المضارع والماضي"],["B1","متوسط","تتحدث عن عملك وخبراتك بوضوح"],["B2","فوق المتوسط","تناقش، تقنع، وتنجح في المقابلة"],["C1","متقدّم","طلاقة مهنية ودقة عالية"],["C2","محترف","تقريبًا مثل المتحدّث الأصلي"]];
 const LVFALL={A2:[["She ___ to work every day.",["go","goes","going","gone"],1],["I ___ in Cairo last year.",["live","lived","living","lives"],1],["There ___ many students in my class.",["is","are","be","am"],1],["'Teacher' in Arabic is:",["طالب","معلّم","مدير","كتاب"],1],["What time ___ the lesson start?",["do","does","is","are"],1]],
  B1:[...MCQ.slice(0,6)],B2:[...MCQ.slice(4,12)],C1:[["Hardly ___ the meeting started when the fire alarm went off.",["had","has","did","was"],0],["Had I known, I ___ earlier.",["would come","would have come","will come","came"],1],["The new policy was met ___ widespread criticism.",["by","with","for","from"],1],["She is ___ to be promoted this year.",["likely","probable","possibly","chance"],0],["'To go the extra mile' means:",["to travel far","to do more than expected","to be late","to give up"],1]],
  C2:[["Not until the results were published ___ the scale of the problem.",["we realised","did we realise","we did realise","realised we"],1],["His explanation was so ___ that nobody could follow it.",["convoluted","concise","candid","coherent"],0],["'To pay lip service' means:",["to support in words only","to speak clearly","to apologise","to kiss"],0],["The proposal, ___ merits are obvious, was rejected.",["which","whose","that","whom"],1],["She took the criticism in her ___.",["step","stride","walk","pace"],1]]};
@@ -831,7 +839,7 @@ let LT=null;
 function curLv(){const p=S.lvPass||[];let i=0;while(i<LV.length&&p.includes(LV[i][0]))i++;return i}
 function drawLadder(){const c=curLv(),best=k=>{const l=(S.lvTests||[]).filter(t=>t.lv===k);return l.length?Math.max(...l.map(t=>Math.round(t.s/t.n*100)))+"%":""};
  $("ladder").innerHTML=LV.map(([k,n,d],i)=>{const pass=(S.lvPass||[]).includes(k),cur=i===c,lock=i>c;
-  return `<div class="step ${pass?"pass":""} ${cur?"cur":""}"><span class="lvB">${pass?"✓":lock?"🔒":k}</span><div><b>${k} · ${n}</b><p>${d}${best(k)?" · أفضل نتيجة "+best(k):""}</p></div><button class="${cur?"acc":"ghost"}" data-lv="${i}" ${lock?"disabled":""}>${pass?"أعِد":"اختبر"}</button></div>`}).join("");
+  return `<div class="step ${pass?"pass":""} ${cur?"cur":""}"><span class="lvB">${pass?I("ok"):lock?I("lock"):k}</span><div><b>${k} · ${n}</b><p>${d}${best(k)?" · أفضل نتيجة "+best(k):""}</p></div><button class="${cur?"acc":"ghost"}" data-lv="${i}" ${lock?"disabled":""}>${pass?"أعِد":"اختبر"}</button></div>`}).join("");
  drawHist()}
 $("ladder").onclick=e=>{const b=e.target.closest("[data-lv]");if(b&&!b.disabled)startLv(+b.dataset.lv)};
 async function startLv(i){const k=LV[i][0],box=$("lvTest");box.classList.remove("hide");box.innerHTML=`<p>جارٍ تجهيز اختبار ${k}...</p>`;box.scrollIntoView({behavior:"smooth"});
@@ -844,7 +852,7 @@ Return ONLY JSON: {"questions":[{"type":"grammar|vocab|reading|listening","q": q
 function showLv(){const box=$("lvTest"),q=LT.qs[LT.n];
  box.innerHTML=`<div class="row" style="justify-content:space-between"><b>اختبار ${LT.k}</b><span class="mut">سؤال ${LT.n+1} من ${LT.qs.length}</span></div><div class="pbar" style="margin:8px 0"><i style="width:${LT.n/LT.qs.length*100}%"></i></div>
  ${q.passage?`<div class="en" style="background:var(--bg);border-radius:12px;padding:12px;margin:8px 0">${esc(q.passage)}</div>`:""}
- ${q.audio?`<button class="ghost" id="lvA">🔊 استمع</button>`:""}<p class="q en">${esc(q.q)}</p><div class="mcq">${q.options.map((o,j)=>`<button data-o="${j}">${esc(o)}</button>`).join("")}</div>`;
+ ${q.audio?`<button class="ghost" id="lvA">${I("vol")}استمع</button>`:""}<p class="q en">${esc(q.q)}</p><div class="mcq">${q.options.map((o,j)=>`<button data-o="${j}">${esc(o)}</button>`).join("")}</div>`;
  if(q.audio){$("lvA").onclick=()=>say(q.audio);say(q.audio)}
  box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{box.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add("r")});
   const ok=+b.dataset.o===q.a;if(!ok)b.classList.add("w");else LT.ok++;tone(ok);const t=q.type||"grammar";LT.by[t]=LT.by[t]||[0,0];LT.by[t][1]++;if(ok)LT.by[t][0]++;
@@ -852,11 +860,11 @@ function showLv(){const box=$("lvTest"),q=LT.qs[LT.n];
 function endLv(){const pc=Math.round(LT.ok/LT.qs.length*100),pass=pc>=80,k=LT.k;S.lvTests=S.lvTests||[];S.lvTests.push({d:today(),lv:k,s:LT.ok,n:LT.qs.length});
  if(pass){S.lvPass=[...new Set([...(S.lvPass||[]),k])]}save();addXP(LT.ok*4+(pass?50:0),"اختبار "+k);if(pass)confetti();
  const NM={grammar:"القواعد",vocab:"المفردات",reading:"القراءة",listening:"الاستماع"};
- $("lvTest").innerHTML=`<p style="font-size:52px;margin:0;text-align:center">${pass?"🏅":"💪"}</p><h2 style="text-align:center">${pass?"نجحت في مستوى "+k+"!":"قربت! تحتاج 80% لتنجح في "+k}</h2><p style="text-align:center"><span class="score">${pc}%</span></p>
+ $("lvTest").innerHTML=`<div class="gfin">${pass?I("cup"):""}<h2>${pass?"نجحت في مستوى "+k:"لم تنجح في "+k+" بعد. النجاح من 80%"}</h2></div><p style="text-align:center"><span class="score">${pc}%</span></p>
  ${Object.entries(LT.by).map(([t,[a,b]])=>`<div class="bar"><span>${NM[t]||t}</span><i style="width:${a/b*80}%"></i><b>${a}/${b}</b></div>`).join("")}
- <p class="mut">${pass?"المستوى التالي صار مفتوحًا.":"ركّز على المهارة الأقل، ثم أعد الاختبار بعد يومين أو ثلاثة."}</p><button id="lvClose" class="ghost">إغلاق</button>`;
+ <p class="mut">${pass?"المستوى التالي أصبح مفتوحًا.":"ركّز على المهارة الأقل، ثم أعد الاختبار بعد يومين أو ثلاثة."}</p><button id="lvClose" class="ghost">إغلاق</button>`;
  $("lvClose").onclick=()=>$("lvTest").classList.add("hide");LT=null;drawLadder()}
-function lineChart(el,pts,max,label){if(!pts.length){el.innerHTML=`<p class="mut">${label}: لا توجد نتائج بعد.</p>`;return}
+function lineChart(el,pts,max,label){if(!pts.length){el.innerHTML=`<p class="mut">${label}: لا يوجد بعد.</p>`;return}
  const W=el.clientWidth||340,H=170,pad=28,x=i=>pts.length===1?W/2:pad+i*(W-2*pad)/(pts.length-1),y=v=>H-24-(v/max)*(H-48);
  el.innerHTML=`<p style="margin:0 0 4px;font-weight:700">${label}</p><svg class="chart" viewBox="0 0 ${W} ${H}" style="direction:ltr"><line x1="${pad}" x2="${W-pad}" y1="${y(max*.8)}" y2="${y(max*.8)}" stroke="var(--line)" stroke-dasharray="4"/>
  <polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="var(--acc)"/><text x="${x(i)}" y="${y(p.v)-10}" text-anchor="middle" font-size="12" fill="currentColor">${esc(p.t)}</text><text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(p.d.slice(5))}</text>`).join("")}</svg>`}
@@ -878,13 +886,13 @@ function trNext(){const tn=$("trTn").value,rev=(S.trRev||[]).filter(x=>tn==="all
  trCur=it;trRender()}
 function trRender(){const ae=trDir==="ae",it=trCur;if(!it)return;
  $("trAE").className=ae?"acc":"ghost";$("trEA").className=ae?"ghost":"acc";
- $("trTag").textContent=`${it[0]} · ${TRT[it[1]]||it[1]}`+(trRevNow?" · 🔁 مراجعة لجملة غلطت فيها":"");
+ $("trTag").textContent=`${it[0]} · ${TRT[it[1]]||it[1]}`+(trRevNow?" · مراجعة لجملة أخطأت فيها":"");
  const src=ae?it[2]:it[3];
- $("trSrc").innerHTML=ae?`<span dir="rtl">${esc(src)}</span>`:`<span class="en" dir="ltr" style="display:inline">${esc(src)}</span> <button class="spk" data-say="${esc(src)}" aria-label="استمع">🔊</button>`;
+ $("trSrc").innerHTML=ae?`<span dir="rtl">${esc(src)}</span>`:`<span class="en" dir="ltr" style="display:inline">${esc(src)}</span> <button class="spk" data-say="${esc(src)}" aria-label="استمع">${I("vol")}</button>`;
  $("trSrc").style.textAlign=ae?"right":"left";if(ae)$("trSrc").removeAttribute("data-notr");else $("trSrc").setAttribute("data-notr","1");
- const i=$("trIn");i.value="";i.dir=ae?"ltr":"rtl";i.lang=ae?"en":"ar";i.style.fontFamily=ae?"Manrope":"";i.placeholder=ae?"Write your English translation...":"اكتب الترجمة بالعربي...";
+ const i=$("trIn");i.value="";i.dir=ae?"ltr":"rtl";i.lang=ae?"en":"ar";i.style.fontFamily=ae?"Manrope":"";i.placeholder=ae?"Write your English translation...":"اكتب الترجمة بالعربية...";
  $("trMic").classList.toggle("hide",!(ae&&dict&&$("trMic").dataset.ok));$("trRes").innerHTML="";$("trHint").disabled=false;$("trChk").disabled=false;
- $("trAsk").textContent=ae?"ترجم الجملة دي للإنجليزي:":"ترجم الجملة دي للعربي:"}
+ $("trAsk").textContent=ae?"ترجم هذه الجملة إلى الإنجليزية:":"ترجم هذه الجملة إلى العربية:"}
 function trSetDir(d){trDir=d;S.trDir=d;save();trRender()}
 $("trAE").onclick=()=>trSetDir("ae");$("trEA").onclick=()=>trSetDir("ea");
 $("trTn").innerHTML='<option value="all">كل الأزمنة</option>'+["s2","s1","s3","c2","c1","c3","p2","p1","p3","x2","x1","x3"].map(k=>`<option value="${k}">${tnName(k)}</option>`).join("");
@@ -892,49 +900,49 @@ $("trTn").innerHTML='<option value="all">كل الأزمنة</option>'+["s2","s1
 $("trTn").onchange=()=>{if($("trTn").value!=="all")$("trLv").value=$("trTp").value="all";trQ=[];trNext()};
 $("trLv").onchange=$("trTp").onchange=()=>{if(!trPool().length)$("trTn").value="all";trQ=[];trNext()};
 $("trSkip").onclick=trNext;
-$("trHint").onclick=()=>{if(!trCur)return;$("trHint").disabled=true;const h=trCur[4]||"";$("trRes").innerHTML=`<p class="mut">💡 تلميح: <span class="en" dir="ltr" style="display:inline">${esc(h||"—")}</span></p>`};
+$("trHint").onclick=()=>{if(!trCur)return;$("trHint").disabled=true;const h=trCur[4]||"";$("trRes").innerHTML=`<p class="mut">تلميح: <span class="en" dir="ltr" style="display:inline">${esc(h||"—")}</span></p>`};
 const arNorm=s=>String(s).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064Aa-z0-9\s]/gi," ");
 const trStop=new Set(["a","an","the","to","of","in","on","at","is","am","are","and","i","you","it","be","في","من","على","الى","ان","و","هو","هي"]);
 function trLocal(ans,ref,ae){const tk=s=>(ae?s.toLowerCase().split(/\s+/).map(norm):arNorm(s).split(/\s+/).map(w=>w.replace(/^(و|ف|ب|ال|وال|بال)(?=\S{3,})/,""))).filter(w=>w&&!trStop.has(w));
  const r=tk(ref),u=tk(ans);if(!r.length)return{score:0};const hit=r.filter(w=>u.includes(w)).length/r.length,sc=Math.round(Math.min(1,hit*1.1)*10);
- return{score:sc,verdict:sc>=8?"قريبة جدًا من الإجابة النموذجية 👏":sc>=5?"فيها جزء كويس، قارنها بالنموذج تحت.":"بعيدة عن النموذج، بُص على الإجابة النموذجية وجرّب تاني.",natural:ref,local:1}}
-function trShow(r,ref,ae){const er=Array.isArray(r.errors)?r.errors:[],L2=ae?'class="en" dir="ltr" style="text-align:left"':'dir="rtl"',sp=t=>ae?` <button class="spk" data-say="${esc(t)}" aria-label="استمع">🔊</button>`:"";
+ return{score:sc,verdict:sc>=8?"قريبة جدًا من الإجابة النموذجية":sc>=5?"فيها جزء صحيح. قارنها بالإجابة النموذجية.":"بعيدة عن الإجابة النموذجية. اقرأها ثم حاول مرة أخرى.",natural:ref,local:1}}
+function trShow(r,ref,ae){const er=Array.isArray(r.errors)?r.errors:[],L2=ae?'class="en" dir="ltr" style="text-align:left"':'dir="rtl"',sp=t=>ae?` <button class="spk" data-say="${esc(t)}" aria-label="استمع">${I("vol")}</button>`:"";
  const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
  $("trRes").innerHTML=`<div class="fb" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(r.verdict||"")}</b><span class="score">${sc}/10</span></div>
- ${er.length?`<p style="margin:12px 0 4px;font-weight:700">❌ الأخطاء (${er.length})</p>`+er.map(e=>`<div style="border-bottom:1px dashed var(--line);padding:8px 0"><span ${L2}><s style="color:#c0392b">${esc(e.wrong||"")}</s> → <b style="color:#15803d">${esc(e.right||"")}</b></span><br><span>${esc(e.why||"")}</span></div>`).join(""):(r.local?"":'<p class="mut">ما فيش أخطاء 👏</p>')}
- ${r.corrected&&!r.local?`<p style="margin:12px 0 4px;font-weight:700">✅ ترجمتك بعد التصحيح</p><div ${L2}>${esc(r.corrected)}${sp(r.corrected)}</div>`:""}
- <p style="margin:12px 0 4px;font-weight:700">⭐ ${r.local?"الإجابة النموذجية":"أطبع صيغة يقولها أهل اللغة"}</p><div ${L2}>${esc(r.natural||ref)}${sp(r.natural||ref)}</div>
- ${Array.isArray(r.alt)&&r.alt.length?`<p style="margin:12px 0 4px;font-weight:700">🔀 صيغ تانية صح</p>`+r.alt.map(a=>`<div ${L2}>• ${esc(a)}${sp(a)}</div>`).join(""):""}
+ ${er.length?`<p style="margin:12px 0 4px;font-weight:700">الأخطاء (${er.length})</p>`+er.map(e=>`<div style="border-bottom:1px dashed var(--line);padding:8px 0"><span ${L2}><s class="tNo">${esc(e.wrong||"")}</s> → <b class="tOk">${esc(e.right||"")}</b></span><br><span>${esc(e.why||"")}</span></div>`).join(""):(r.local?"":'<p class="mut">لا توجد أخطاء</p>')}
+ ${r.corrected&&!r.local?`<p style="margin:12px 0 4px;font-weight:700">ترجمتك بعد التصحيح</p><div ${L2}>${esc(r.corrected)}${sp(r.corrected)}</div>`:""}
+ <p style="margin:12px 0 4px;font-weight:700">${r.local?"الإجابة النموذجية":"أطبع صيغة يقولها أهل اللغة"}</p><div ${L2}>${esc(r.natural||ref)}${sp(r.natural||ref)}</div>
+ ${Array.isArray(r.alt)&&r.alt.length?`<p style="margin:12px 0 4px;font-weight:700">صيغ أخرى صحيحة</p>`+r.alt.map(a=>`<div ${L2}>• ${esc(a)}${sp(a)}</div>`).join(""):""}
  ${LEARN.tags[trCur[3]]?`<p style="margin:12px 0 0">زمن الجملة: ${tnChip(trCur[3])}</p>`:""}
- ${r.tip?`<p style="margin:12px 0 0">💡 ${esc(r.tip)}</p>`:""}
- ${r.local?`<p class="note" style="margin-top:10px">ده تصحيح تقريبي بالمقارنة مع الإجابة النموذجية. للتصحيح الذكي اللي بيشرح كل غلطة: ${esc(trNoAI())}</p>`:""}
- <div class="row" style="margin-top:12px"><button class="acc" id="trGo">الجملة اللي بعدها ➜</button><button class="ghost" id="trAgain">🔁 جرّب تاني</button></div></div>`;
+ ${r.tip?`<p style="margin:12px 0 0">${esc(r.tip)}</p>`:""}
+ ${r.local?`<p class="note" style="margin-top:10px">هذا تصحيح تقريبي بالمقارنة مع الإجابة النموذجية. للتصحيح الذكي الذي يشرح كل خطأ: ${esc(trNoAI())}</p>`:""}
+ <div class="row" style="margin-top:12px"><button class="acc" id="trGo">الجملة التالية</button><button class="ghost" id="trAgain">حاول مرة أخرى</button></div></div>`;
  $("trGo").onclick=trNext;$("trAgain").onclick=()=>{$("trRes").innerHTML="";$("trIn").focus()};$("trSrc").removeAttribute("data-notr")}
-async function trCheck(){const it=trCur,ans=$("trIn").value.trim();if(!it)return;if(!ans){toast("اكتب ترجمتك الأول");return}
- const ae=trDir==="ae",src=ae?it[2]:it[3],ref=ae?it[3]:it[2];$("trChk").disabled=true;$("trRes").innerHTML='<p class="mut">⏳ بصحّح ترجمتك...</p>';let r=null;
+async function trCheck(){const it=trCur,ans=$("trIn").value.trim();if(!it)return;if(!ans){toast("اكتب ترجمتك أولًا");return}
+ const ae=trDir==="ae",src=ae?it[2]:it[3],ref=ae?it[3]:it[2];$("trChk").disabled=true;$("trRes").innerHTML='<p class="mut">جارٍ تصحيح ترجمتك...</p>';let r=null;
  if(sample){try{r=await sample.json(`You are a kind but precise English teacher correcting a TRANSLATION exercise for an adult Egyptian learner (B1-B2, aiming at professional fluency for work, job interviews and teaching Islamic Education in English).
 Direction: ${ae?"Arabic → English (the learner writes English)":"English → Arabic (the learner writes Arabic; you are checking whether he UNDERSTOOD the English correctly)"}.
 Source sentence: ${JSON.stringify(src)}
 Reference translation (one possible answer): ${JSON.stringify(ref)}
 Learner's translation: ${JSON.stringify(ans)}
 Judge meaning accuracy first, then grammar, word choice and naturalness. Accept ANY correct, natural translation, not only the reference; do not penalise valid alternatives or small stylistic differences.${ae?"":" Ignore Arabic spelling, hamza and diacritics; focus on whether the meaning of every English part was understood."}
-Return ONLY JSON: {"score": integer 0-10, "verdict": one short encouraging sentence in Egyptian Arabic, "errors": [each real mistake: {"wrong": exact part of the learner's text, "right": the fix, "why": short clear reason in Egyptian Arabic}] (empty if none), "corrected": the learner's own translation with minimal corrections (${ae?"English":"Arabic"}), "natural": the most natural way a native speaker would say it (${ae?"English":"Arabic"}), "alt": [1-2 other correct versions in ${ae?"English":"Arabic"}], "tip": one useful tip in Egyptian Arabic about a word or structure in this sentence}`,{modelTier:"default",cache:false})}catch(e){r=null}}
+Return ONLY JSON: {"score": integer 0-10, "verdict": one short encouraging sentence in simple Modern Standard Arabic (no dialect), "errors": [each real mistake: {"wrong": exact part of the learner's text, "right": the fix, "why": short clear reason in simple Modern Standard Arabic (no dialect)}] (empty if none), "corrected": the learner's own translation with minimal corrections (${ae?"English":"Arabic"}), "natural": the most natural way a native speaker would say it (${ae?"English":"Arabic"}), "alt": [1-2 other correct versions in ${ae?"English":"Arabic"}], "tip": one useful tip in simple Modern Standard Arabic (no dialect) about a word or structure in this sentence}`,{modelTier:"default",cache:false})}catch(e){r=null}}
  if(!r||typeof r.score!=="number"&&isNaN(+r.score))r=trLocal(ans,ref,ae);
- trShow(r,ref,ae);const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
+ trShow(r,ref,ae);if(PHONE.matches)$("trRes").scrollIntoView({behavior:"smooth"});const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));
  S.tr=S.tr||{n:0,sum:0};S.tr.n++;S.tr.sum+=sc;S.trHist=(S.trHist||[]);S.trHist.push({d:today(),dir:trDir,src,ans,s:sc,fix:r.natural||ref});S.trHist=S.trHist.slice(-40);
  S.trSeen=(S.trSeen||[]).concat(trKey(it)).slice(-200);S.trRev=(S.trRev||[]).filter(x=>trKey(x)!==trKey(it));if(sc<7)S.trRev.push(it);S.trRev=S.trRev.slice(-40);
  save();addXP(sc*2+(sc>=9?5:0),"ترجمة");trStats();$("trChk").disabled=false}
 $("trChk").onclick=trCheck;$("trIn").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))trCheck()};
 function trStats(){const t=S.tr||{n:0,sum:0},rv=(S.trRev||[]).length,h=(S.trHist||[]).slice(-10).reverse();
- $("trStats").textContent=t.n?`ترجمت ${t.n} جملة · متوسطك ${(t.sum/t.n).toFixed(1)}/10 · ${rv} جملة هترجعلك للمراجعة`:"لسه ما ترجمتش ولا جملة. يلّا أول واحدة!";
- $("trHist").innerHTML=h.map(x=>`<details style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px"><summary style="cursor:pointer"><b>${esc(x.s)}/10</b> · ${x.dir==="ae"?"عربي ← إنجليزي":"إنجليزي ← عربي"} · <span ${x.dir==="ae"?"":'class="en" dir="ltr"'}>${esc(String(x.src).slice(0,45))}…</span></summary><div style="margin-top:6px">✍️ <span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.ans)}</span><br>⭐ <span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.fix)}</span></div></details>`).join("")}
+ $("trStats").textContent=t.n?`جمل ترجمتها: ${t.n} · متوسطك ${(t.sum/t.n).toFixed(1)}/10${rv?` · جمل للمراجعة: ${rv}`:""}`:"لا توجد ترجمات بعد. ترجم الجملة وستظهر نتائجك هنا.";
+ $("trHist").innerHTML=h.map(x=>`<details style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px"><summary style="cursor:pointer"><b>${esc(x.s)}/10</b> · ${x.dir==="ae"?"عربي ← إنجليزي":"إنجليزي ← عربي"} · <span ${x.dir==="ae"?"":'class="en" dir="ltr"'}>${esc(String(x.src).slice(0,45))}…</span></summary><div style="margin-top:6px"><span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.ans)}</span><br><span ${x.dir==="ae"?'class="en" dir="ltr"':""}>${esc(x.fix)}</span></div></details>`).join("")}
 $("trAI").onclick=async()=>{if(!sample){toast("الجمل الجديدة: "+trNoAI());return}
- const d=planDay(curDay()),lv=$("trLv").value==="all"?"B1-B2":$("trLv").value,tp=$("trTp").value;$("trAI").disabled=true;$("trAI").textContent="⏳ بجهّز جمل جديدة...";
+ const d=planDay(curDay()),lv=$("trLv").value==="all"?"B1-B2":$("trLv").value,tp=$("trTp").value;$("trAI").disabled=true;$("trAI").textContent="جارٍ تجهيز جمل جديدة...";
  try{const x=await sample.json(`Create 8 sentences for an Arabic⇄English translation drill for an adult Egyptian learner (level ${lv}) preparing for work in English, job interviews and teaching Islamic Education to English speakers. Theme of today's lesson: "${d.h}" (${d.g})${tp!=="all"?`; context: ${TRT[tp]}`:""}. Each sentence should practise a useful structure or expression (phrasal verbs, collocations, tenses, polite phrases), 6-16 words, realistic and varied. Arabic must be clear Modern Standard Arabic.
 Return ONLY JSON: {"items":[{"lv":"A2|B1|B2|C1","tp":"daily|work|teach|interview","ar": Arabic sentence,"en": natural English translation,"hint": the key English structure or phrase to use}]}`,{modelTier:"default",cache:false});
   const it=(x&&Array.isArray(x.items)?x.items:[]).filter(o=>o&&o.ar&&o.en).map(o=>[o.lv||"B1",TRT[o.tp]?o.tp:"work",o.ar,o.en,o.hint||""]);
-  if(it.length){S.trAI=(S.trAI||[]).concat(it).slice(-80);save();trQ=it.slice(1);trCur=it[0];trRevNow=false;trRender();toast(`جهّزتلك ${it.length} جمل جديدة عن موضوع اليوم`)}else toast("ما قدرتش أجهّز جمل، جرّب تاني")
- }catch(e){toast(trErr(e,"ما قدرتش أجهّز جمل، جرّب تاني"))}$("trAI").disabled=false;$("trAI").textContent="✨ جمل جديدة بموضوع اليوم"};
+  if(it.length){S.trAI=(S.trAI||[]).concat(it).slice(-80);save();trQ=it.slice(1);trCur=it[0];trRevNow=false;trRender();toast(`جمل جديدة عن موضوع اليوم: ${it.length}`)}else toast("تعذّر تجهيز الجمل، حاول مرة أخرى")
+ }catch(e){toast(trErr(e,"تعذّر تجهيز الجمل، حاول مرة أخرى"))}$("trAI").disabled=false;$("trAI").textContent="جمل جديدة بموضوع اليوم"};
 /* routing */
 const VIEWS=["play","game","call","read","bank","levels","dict","today","speak","listen","talk","cards","test","progress","hw","tr","sounds","tenses","stories","kids","plan","skills","words","settings"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"play";if(v==="game"&&!G){location.hash="play";return}if(v!=="game"&&G){clearInterval(G.tm);G=null}if(v!=="call"&&v!=="read"){try{speechSynthesis.cancel()}catch(e){}}
@@ -943,41 +951,41 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 /* ===== handwriting upload + QR ===== */
 const HW_URL="https://klassiuaeapp-hue.github.io/english-app/#hw";
 function drawQR(){const box=$("hwQr");if(!box||box.dataset.done)return;try{const q=qrcode(0,"M");q.addData(HW_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:false});box.dataset.done=1}catch(e){box.textContent=""}
- $("hwQrTip").innerHTML="افتح كاميرا الموبايل ووجّهها على الكود، هتفتح لك صفحة الرفع على طول. أول مرة على الموبايل حط مفتاح الذكاء الاصطناعي من تبويب «تقدّمي» علشان التصحيح يشتغل."+`<br><span class="en" dir="ltr" style="font-size:12px;word-break:break-all">${esc(HW_URL)}</span>`}
+ $("hwQrTip").innerHTML="افتح كاميرا الهاتف ووجّهها إلى الرمز لتفتح صفحة الرفع مباشرة. في المرة الأولى على الهاتف أضف مفتاح الذكاء الاصطناعي من «الإعدادات» ليعمل التصحيح."+`<br><span class="en" dir="ltr" style="font-size:14px;word-break:break-all">${esc(HW_URL)}</span>`}
 function hwShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error("img")),"image/jpeg",.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};im.src=u})}
 function hwView(r,box){const er=Array.isArray(r.errors)?r.errors:[];
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>النتيجة</b><span class="score">${esc(r.score??"-")}/10</span></div>
- ${r.legibility?`<p class="mut" style="margin:6px 0">✍️ ${esc(r.legibility)}</p>`:""}
- <p style="margin:12px 0 4px;font-weight:700">📄 اللي اتقرأ من ورقتك</p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.transcript||"")}</div>
- <p style="margin:12px 0 4px;font-weight:700">❌ الأخطاء (${er.length})</p>${er.length?er.map((e,i)=>`<div style="border-bottom:1px dashed var(--line);padding:8px 0"><span class="en" dir="ltr"><s style="color:#c0392b">${esc(e.wrong||"")}</s> → <b style="color:#15803d">${esc(e.right||"")}</b></span> <span class="mut">${esc(e.type||"")}</span><br><span>${esc(e.why||"")}</span></div>`).join(""):'<p class="mut">ما فيش أخطاء 👏</p>'}
- <p style="margin:12px 0 4px;font-weight:700">✅ النص بعد التصحيح</p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.corrected||"")}</div>
- ${r.better?`<p style="margin:12px 0 4px;font-weight:700">⭐ نسخة احترافية <button class="ghost" data-say="1" style="padding:4px 10px">🔊</button></p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.better)}</div>`:""}
- ${Array.isArray(r.tips)&&r.tips.length?`<p style="margin:12px 0 4px;font-weight:700">💡 نصايح</p><ul style="margin:0">${r.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}`;
+ ${r.legibility?`<p class="mut" style="margin:6px 0">${esc(r.legibility)}</p>`:""}
+ <p style="margin:12px 0 4px;font-weight:700">النص المقروء من ورقتك</p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.transcript||"")}</div>
+ <p style="margin:12px 0 4px;font-weight:700">الأخطاء (${er.length})</p>${er.length?er.map((e,i)=>`<div style="border-bottom:1px dashed var(--line);padding:8px 0"><span class="en" dir="ltr"><s class="tNo">${esc(e.wrong||"")}</s> → <b class="tOk">${esc(e.right||"")}</b></span> <span class="mut">${esc(e.type||"")}</span><br><span>${esc(e.why||"")}</span></div>`).join(""):'<p class="mut">لا توجد أخطاء</p>'}
+ <p style="margin:12px 0 4px;font-weight:700">النص بعد التصحيح</p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.corrected||"")}</div>
+ ${r.better?`<p style="margin:12px 0 4px;font-weight:700">نسخة احترافية <button class="ghost" data-say="1" style="padding:4px 10px">${I("vol")}</button></p><div class="en" dir="ltr" style="background:var(--bg);border-radius:12px;padding:10px;white-space:pre-wrap">${esc(r.better)}</div>`:""}
+ ${Array.isArray(r.tips)&&r.tips.length?`<p style="margin:12px 0 4px;font-weight:700">نصائح</p><ul style="margin:0">${r.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}`;
  const b=box.querySelector("[data-say]");if(b)b.onclick=()=>say(r.better)}
 function hwList(){const l=$("hwList");if(!l)return;const a=(S.hw||[]).slice().reverse();
- l.innerHTML=a.length?a.map((r,i)=>`<details style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px"><summary style="cursor:pointer"><b>${esc(r.score??"-")}/10</b> · ${esc(r.d||"")} · <span class="en" dir="ltr">${esc((r.transcript||"").slice(0,50))}…</span> · ${(r.errors||[]).length} أخطاء</summary><div data-i="${i}"></div></details>`).join(""):'<p class="mut">لسه ما رفعتش أي ورقة.</p>';
+ l.innerHTML=a.length?a.map((r,i)=>`<details style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px"><summary style="cursor:pointer"><b>${esc(r.score??"-")}/10</b> · ${esc(r.d||"")} · <span class="en" dir="ltr">${esc((r.transcript||"").slice(0,50))}…</span> · ${(r.errors||[]).length?`أخطاء: ${r.errors.length}`:"بلا أخطاء"}</summary><div data-i="${i}"></div></details>`).join(""):'<p class="mut">لا توجد تصحيحات بعد. صوّر ورقتك وسيظهر تصحيحها هنا.</p>';
  l.querySelectorAll("details").forEach((d,i)=>d.addEventListener("toggle",()=>{const x=d.querySelector("[data-i]");if(d.open&&!x.innerHTML)hwView(a[i],x)}))}
 const HW_TYPES=["image/jpeg","image/png","image/webp","image/heic","image/heif"],HW_MAX=25e6;
 async function hwRun(file){if(!file)return;const fb=$("hwFb");fb.className="fb on";
- if(file.type&&!HW_TYPES.includes(file.type)){fb.textContent="النوع ده مش مدعوم. ارفع صورة JPG أو PNG أو WebP أو HEIC.";return}
- if(file.size>HW_MAX){fb.textContent="الصورة أكبر من 25 ميجا. صوّرها تاني بحجم أصغر.";return}
+ if(file.type&&!HW_TYPES.includes(file.type)){fb.textContent="هذا النوع غير مدعوم. ارفع صورة JPG أو PNG أو WebP أو HEIC.";return}
+ if(file.size>HW_MAX){fb.textContent="الصورة أكبر من 25 ميجابايت. صوّرها مرة أخرى بحجم أصغر.";return}
  if(!sample){fb.textContent="التصحيح الذكي "+NOAI;return}
- let blob;try{blob=await hwShrink(file)}catch(e){fb.textContent="تعذّر فتح الصورة، جرّب صورة تانية.";return}
+ let blob;try{blob=await hwShrink(file)}catch(e){fb.textContent="تعذّر فتح الصورة، جرّب صورة أخرى.";return}
  const im=$("hwImg");im.src=URL.createObjectURL(blob);im.classList.remove("hide");
- fb.textContent="جارٍ قراءة خطك وتصحيحه... (ممكن ياخد نص دقيقة)";
+ fb.textContent="جارٍ قراءة خطك وتصحيحه... (قد يستغرق نصف دقيقة)";
  const task=$("hwTask").value.trim();
  try{const r=await sample.json(`You are a precise, encouraging English writing coach. The image is a photo of HANDWRITTEN English by an adult Arabic speaker (good level, aiming for professional fluency; preparing to teach Islamic Education in English).${task?` The task/topic he wrote about: "${task}".`:""}
 1) Transcribe EXACTLY what is written, keeping his spelling, grammar and punctuation mistakes (do not fix them in the transcript). Mark unreadable words as [?].
 2) Find EVERY mistake: spelling, grammar, word choice, punctuation, capitalisation, word order, missing words. Also note letters that are written unclearly.
 3) Give the corrected text (minimal changes), and a more natural professional version.
-Explanations ("why", "legibility", "tips") must be in simple Egyptian Arabic.
+Explanations ("why", "legibility", "tips") must be in simple Modern Standard Arabic (no dialect).
 Return ONLY JSON: {"transcript":string,"errors":[{"wrong":string,"right":string,"type":"spelling|grammar|vocabulary|punctuation|capitalisation|word order|handwriting","why":string}],"corrected":string,"better":string,"score":number 0-10,"legibility":string,"tips":[2-3 short strings]}
-If the image has no English handwriting, return {"transcript":"","errors":[],"corrected":"","better":"","score":0,"legibility":"الصورة مش واضحة أو مافيهاش كتابة إنجليزي، صوّرها تاني في إضاءة كويسة","tips":[]}`,{images:[blob],modelTier:"default",cache:false});
+If the image has no English handwriting, return {"transcript":"","errors":[],"corrected":"","better":"","score":0,"legibility":"الصورة غير واضحة أو ليس فيها كتابة إنجليزية. صوّرها مرة أخرى في إضاءة جيدة","tips":[]}`,{images:[blob],modelTier:"default",cache:false});
   if(!r||typeof r!=="object")throw new Error("bad");
   const rec={d:today()+" "+new Date().toTimeString().slice(0,5),task,transcript:String(r.transcript||""),errors:(Array.isArray(r.errors)?r.errors:[]).slice(0,40).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),type:String(e.type||""),why:String(e.why||"")})),corrected:String(r.corrected||""),better:String(r.better||""),score:Math.max(0,Math.min(10,+r.score||0)),legibility:String(r.legibility||""),tips:(Array.isArray(r.tips)?r.tips:[]).slice(0,4).map(String)};
   hwView(rec,fb);
   if(rec.transcript){S.hw=(S.hw||[]).concat([rec]).slice(-20);S.scores=S.scores||[];S.scores.push({d:today(),s:rec.score});save();addXP(15+rec.score*2,"تصحيح الكتابة");hwList()}
- }catch(e){fb.textContent=e&&e.code==="rate_limited"?"وصلت للحد مؤقتًا، جرّب بعد شوية.":e&&e.code==="day_limit"?aiErr(e):e&&e.code==="not_granted"?"التصحيح بالصور محتاج إذن، اسمح له وجرّب تاني.":"تعذّر التصحيح الآن، جرّب تاني."}}
+ }catch(e){fb.textContent=e&&e.code==="rate_limited"?"وصلت إلى الحد مؤقتًا، حاول بعد قليل.":e&&e.code==="day_limit"?aiErr(e):e&&e.code==="not_granted"?"التصحيح بالصور يحتاج إذنًا، اسمح به ثم حاول مرة أخرى.":"تعذّر التصحيح الآن، حاول مرة أخرى."}}
 $("hwCam").onchange=e=>{hwRun(e.target.files[0]);e.target.value=""};
 $("hwPick").onchange=e=>{hwRun(e.target.files[0]);e.target.value=""};
 
@@ -992,7 +1000,7 @@ window.EA={get S(){return S},
  /* read-only facts for the phone layout (layout.js) */
  ui:{today,curDay,planDay,plen,streak,back:backGo,current:()=>HIST[HIST.length-1]||"play",level:()=>(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0],planEnd:()=>fmtL(dayNum(S.start)+plen()-1),
   due:()=>{const t=dayNum(today());return V.filter(v=>introduced(v)&&(!S.cards[v[1]]||S.cards[v[1]].due<=t)).length}},
- save,addXP,tone,esc,shuf,pick,aiErr,sample:()=>sample,dict:()=>dict,
+ save,addXP,tone,esc,shuf,pick,aiErr,where:WHERE,sample:()=>sample,dict:()=>dict,
  /* listen once; resolves to what was heard (best guess first), or [] for silence */
  hear:()=>new Promise((ok,no)=>{let end=0;const old=micT,fin=v=>{if(end)return;end=1;clearTimeout(tm);micT=old;dict.stop().catch(()=>{});ok(v)},tm=setTimeout(()=>fin([]),7000);
   micT={partial:()=>{},final:(t,x)=>fin([t,...((x&&x.alts)||[])]),state:s=>{if(s==="idle")fin([])}};dict.start().catch(e=>{end=1;clearTimeout(tm);micT=old;no(e)})}),
@@ -1022,27 +1030,27 @@ function place(rect){const W=Math.min(340,innerWidth-20);let l=rect.left+rect.wi
 function local(w){const k=w.toLowerCase().replace(/’/g,"'"),g=LEARN.words[k]||LEARN.words[k.replace(/'s$/,"")],v=V.find(v=>v[1].toLowerCase()===k)||(!g&&V.find(v=>v[1].toLowerCase()===k.replace(/(es|s|ed|ing)$/,"")));if(!v&&g)return{ar:g,word:k,ex:""};return v?{ar:v[2],word:v[1],ex:v[3]}:null}
 function render(q,d,rect){const L=local(q.w),sAr=window.LX?LX.sentAr(q.ctx||""):"";
  let h=`<div class="trHd"><span class="trW">${esc(d&&d.lemma&&d.lemma.toLowerCase()!==q.w.toLowerCase()?q.w+" ← "+d.lemma:q.w)}</span>
-  <button class="trSp" data-trsay="${esc(q.w)}" aria-label="استمع">🔊</button>${d&&d.ipa?`<span class="trIpa">${esc(d.ipa)}</span>`:""}${d&&d.say_ar?`<span class="trIpa" style="direction:rtl">«${esc(d.say_ar)}»</span>`:""}
-  <button class="trX" aria-label="إغلاق">×</button></div>`;
+  <button class="trSp" data-trsay="${esc(q.w)}" aria-label="استمع">${I("vol")}</button>${d&&d.ipa?`<span class="trIpa">${esc(d.ipa)}</span>`:""}${d&&d.say_ar?`<span class="trIpa" style="direction:rtl">«${esc(d.say_ar)}»</span>`:""}
+  <button class="trX" aria-label="إغلاق">${I("x")}</button></div>`;
  if(d==="load")h+=`<p class="trAr" style="color:var(--mut);font-weight:600">${L?esc(L.ar)+" · ":""}جارٍ الترجمة في سياق الجملة...</p>`;
- else if(d&&d.ar){h+=`<div class="trAr">${esc(d.ar)}${d.pos_ar?` <span class="mut" style="font-size:13px;font-weight:600">(${esc(d.pos_ar)})</span>`:""}</div>`;
-  if(d.expr&&d.expr.en)h+=`<div class="trEx"><span class="mut" style="font-size:13px">💡 هنا جزء من تعبير كامل:</span><b class="en">${esc(d.expr.en)} <button class="trSp" data-trsay="${esc(d.expr.en)}" aria-label="استمع">🔊</button></b><div style="font-weight:700">${esc(d.expr.ar||"")}</div>${d.expr.note_ar?`<div class="mut" style="font-size:13px">${esc(d.expr.note_ar)}</div>`:""}</div>`;
-  if(d.note_ar)h+=`<div class="mut" style="font-size:13px">${esc(d.note_ar)}</div>`;
-  if(q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase())h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br><span id="trSnT">${d.sentence_ar?esc(d.sentence_ar):"جارٍ ترجمة الجملة..."}</span></div>`}
- else if(L)h+=`<div class="trAr">${esc(L.ar)}</div>${sAr?`<div class="trSn"><span class="mut" style="font-size:12px">ترجمة الجملة:</span><br>${esc(sAr)}</div>`:d==="off"?`<div class="mut" style="font-size:13px">${sample?"":"الترجمة في سياق الجملة والتعابير تعمل عند تفعيل الذكاء الاصطناعي."}</div>`:""}`;
- else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية محتاجة مفتاح ذكاء اصطناعي. حطّه من تبويب «تقدّمي» ← المدرّب الذكي (مفتاح Gemini مجاني)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
+ else if(d&&d.ar){h+=`<div class="trAr">${esc(d.ar)}${d.pos_ar?` <span class="mut" style="font-size:14px;font-weight:600">(${esc(d.pos_ar)})</span>`:""}</div>`;
+  if(d.expr&&d.expr.en)h+=`<div class="trEx"><span class="mut" style="font-size:14px">هنا جزء من تعبير كامل:</span><b class="en">${esc(d.expr.en)} <button class="trSp" data-trsay="${esc(d.expr.en)}" aria-label="استمع">${I("vol")}</button></b><div style="font-weight:700">${esc(d.expr.ar||"")}</div>${d.expr.note_ar?`<div class="mut" style="font-size:14px">${esc(d.expr.note_ar)}</div>`:""}</div>`;
+  if(d.note_ar)h+=`<div class="mut" style="font-size:14px">${esc(d.note_ar)}</div>`;
+  if(q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase())h+=`<div class="trSn hide" id="trSn"><span class="mut" style="font-size:14px">ترجمة الجملة:</span><br><span id="trSnT">${d.sentence_ar?esc(d.sentence_ar):"جارٍ ترجمة الجملة..."}</span></div>`}
+ else if(L)h+=`<div class="trAr">${esc(L.ar)}</div>${sAr?`<div class="trSn"><span class="mut" style="font-size:14px">ترجمة الجملة:</span><br>${esc(sAr)}</div>`:d==="off"?`<div class="mut" style="font-size:14px">${sample?"":"الترجمة في سياق الجملة والتعابير تعمل عند تفعيل الذكاء الاصطناعي."}</div>`:""}`;
+ else h+=`<p class="mut">${d==="off"?(sample?"":"الترجمة الفورية تحتاج مفتاح ذكاء اصطناعي. أضفه من "+WHERE+"، قسم «المدرّب الذكي» (مفتاح Gemini مجاني)."):"تعذّرت الترجمة الآن، اضغط مرة أخرى."}</p>`;
  const sv=d&&d.ar?(d.expr&&d.expr.en?[d.expr.en,d.expr.ar]:[d.lemma||q.w,d.ar]):L?[L.word,L.ar]:null;
- h+=`<div class="trBar">${d&&d.ar&&q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase()?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>⭐ احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
+ h+=`<div class="trBar">${d&&d.ar&&q.ctx&&q.ctx.trim().toLowerCase()!==q.w.trim().toLowerCase()?`<button data-trsn>ترجمة الجملة كلها</button>`:""}${sv?`<button data-trsave>${I("star")}احفظ${d&&d.expr&&d.expr.en?" التعبير":""} في كلماتي</button>`:""}</div>`;
  if(!pop){pop=document.createElement("div");pop.className="trPop";pop.setAttribute("role","dialog");document.body.append(pop)}
  pop.innerHTML=h;place(rect);
  pop.onclick=e=>{const b=e.target;if(b.closest(".trX"))return close();const s=b.closest("[data-trsay]");if(s)return say(s.dataset.trsay);
   if(b.closest("[data-trsn]")){const n=pop.querySelector("#trSn");if(!n)return;n.classList.toggle("hide");place(rect);
    if(!d.sentence_ar&&!n.dataset.busy&&sample){n.dataset.busy=1;sample.json(`Translate this English sentence into natural, clear Arabic that an Egyptian adult understands: "${q.ctx}"\nReturn ONLY JSON: {"ar": the Arabic translation}`,{modelTier:"quick"})
     .then(r=>{if(r&&r.ar){d.sentence_ar=String(r.ar);const k=(q.w+"|"+q.ctx).toLowerCase();trKeep(k,d);const t=pop&&pop.querySelector("#trSnT");if(t){t.textContent=d.sentence_ar;place(rect)}}else throw 0})
-    .catch(()=>{const t=pop&&pop.querySelector("#trSnT");if(t)t.textContent="تعذّرت ترجمة الجملة، اضغط تاني.";delete n.dataset.busy})}
+    .catch(()=>{const t=pop&&pop.querySelector("#trSnT");if(t)t.textContent="تعذّرت ترجمة الجملة، اضغط مرة أخرى.";delete n.dataset.busy})}
    return}
   if(b.closest("[data-trsave]")&&sv){S.myWords=S.myWords||[];if(!S.myWords.some(w=>w[0].toLowerCase()===sv[0].toLowerCase())){S.myWords.push([sv[0],sv[1]||"",q.ctx||""]);syncMine();save();addXP(2)}
-   const bb=b.closest("[data-trsave]");bb.textContent="✓ محفوظة في «كلماتي»";bb.disabled=true}}}
+   const bb=b.closest("[data-trsave]");lab(bb,"ok","محفوظة في «كلماتي»");bb.disabled=true}}}
 let TRC={};try{TRC=JSON.parse(localStorage.getItem("eng15-tr")||"{}")||{}}catch(_){TRC={}}
 function trKeep(k,d){TRC[k]=d;const ks=Object.keys(TRC);if(ks.length>400)ks.slice(0,ks.length-400).forEach(x=>delete TRC[x]);try{localStorage.setItem("eng15-tr",JSON.stringify(TRC))}catch(_){}}
 async function lookup(q,rect){close();sy=scrollY;

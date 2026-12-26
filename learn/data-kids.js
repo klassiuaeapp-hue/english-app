@@ -9,7 +9,7 @@ LEARN.kidSets = [
  {id:"food",ar:"أكل",pic:"red-apple",w:[["apple","red-apple"],["banana","banana"],["bread","bread"],["milk","glass-of-milk"],["egg","egg"],["rice","cooked-rice"],["orange","tangerine"],["grapes","grapes"],["carrot","carrot"],["cheese","cheese-wedge"],["watermelon","watermelon"],["honey","honey-pot"]]},
  {id:"home",ar:"البيت والمدرسة",pic:"backpack",w:[["bed","bed"],["door","door"],["chair","chair"],["book","closed-book"],["pencil","pencil"],["bag","backpack"],["cup","cup-with-straw"],["clock","mantelpiece-clock"],["key","key"],["ball","soccer-ball"],["spoon","spoon"],["scissors","scissors"]]},
  {id:"body",ar:"جسمي",pic:"eye",w:[["eye","eye"],["ear","ear"],["nose","nose"],["mouth","mouth"],["hand","raised-hand"],["foot","foot"],["leg","leg"],["tooth","tooth"]]},
- {id:"out",ar:"بره البيت",pic:"automobile",w:[["car","automobile"],["bus","bus"],["bike","bicycle"],["plane","airplane"],["train","locomotive"],["boat","sailboat"],["sun","sun"],["moon","crescent-moon"],["star","star"],["tree","deciduous-tree"],["flower","tulip"],["cloud","cloud"]]},
+ {id:"out",ar:"خارج البيت",pic:"automobile",w:[["car","automobile"],["bus","bus"],["bike","bicycle"],["plane","airplane"],["train","locomotive"],["boat","sailboat"],["sun","sun"],["moon","crescent-moon"],["star","star"],["tree","deciduous-tree"],["flower","tulip"],["cloud","cloud"]]},
  {id:"colours",ar:"ألوان",w:[["red","#d7352b"],["blue","#2566c8"],["green","#2f8f3a"],["yellow","#f4c61d"],["orange","#ef7d1a"],["pink","#ef8db4"],["brown","#7a4a25"],["black","#1c1c1c"],["white","#ffffff"]]},
  {id:"numbers",ar:"أرقام",w:[["one",1],["two",2],["three",3],["four",4],["five",5],["six",6],["seven",7],["eight",8],["nine",9],["ten",10]]}
 ];

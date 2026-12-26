@@ -1,0 +1,58 @@
+/* Phone layout, below 900px. One green for the main action, gold for achievement only. */
+#mTop,#mBar,.mhub,#mStart{display:none}
+@media(max-width:899px){
+:root{--m-bg:light-dark(#fff,#0c1a1e);--m-ink:light-dark(#14211f,#e9eded);--m-mut:light-dark(#4f5f62,#a9b5b7);--m-line:light-dark(#dde3e3,#2b3d42);--m-pri:light-dark(#0b5563,#83c5cf);--m-on:light-dark(#fff,#0f1f22);--m-tint:light-dark(#e6eff0,#1b3238);--m-gold:light-dark(#8a5a12,#dfb264);--m-bar:calc(4.25rem + env(safe-area-inset-bottom))}
+/* old header and home give way to the new ones; the hidden buttons still do the work */
+header{background:var(--m-bg);color:var(--m-ink);padding:0;border-bottom:1px solid var(--m-line);position:sticky;top:0;z-index:5}
+header .wrap{padding-inline:16px}
+header .wrap>:not(#mTop),#mOld{display:none!important}
+#mTop{display:flex;align-items:center;gap:8px;min-height:56px}
+#mTitle{flex:1;font-size:1.25rem;line-height:1.4;font-weight:600;margin:0}
+#mTop button{display:flex;align-items:center;gap:8px;min-width:48px;min-height:48px;padding:0;background:none;color:var(--m-ink);border-radius:8px;font-size:1rem;font-weight:400}
+#mGear{justify-content:center;margin-inline-end:-12px}
+.mic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+main.wrap{padding-bottom:calc(var(--m-bar) + 32px)}
+/* bottom bar */
+#mBar{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--m-bg);border-top:1px solid var(--m-line);padding-bottom:env(safe-area-inset-bottom)}
+#mBar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:4.25rem;padding:8px 2px;color:var(--m-mut);text-decoration:none;font-size:max(.875rem,14px);line-height:1.3}
+#mBar a.on{color:var(--m-pri);font-weight:600}
+#mBar a:focus-visible{outline-offset:-3px}
+.mFull #mBar{display:none}.mFull main.wrap{padding-bottom:32px}
+.rBar{bottom:var(--m-bar)}#wtP{bottom:calc(var(--m-bar) + 12px)}
+/* list pages */
+.mhub{display:block;color:var(--m-ink);font-size:1rem}
+.mhub button{font-family:inherit;transition:background-color .15s}
+.mhub button:focus-visible,#mStart button:focus-visible,#mTop button:focus-visible,#mBar a:focus-visible{outline:2px solid var(--m-pri)}
+.mhub b{font-weight:600}
+.mlead{color:var(--m-mut);margin:0 0 16px}
+.mmain{display:block;width:100%;min-height:56px;padding:12px 16px;border-radius:12px;background:var(--m-pri);color:var(--m-on);font-size:1.125rem;font-weight:600}
+.mlist{border-top:1px solid var(--m-line);margin-top:24px}
+.mrow{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:12px 0;background:none;color:var(--m-ink);border-radius:0;border-bottom:1px solid var(--m-line);text-align:start;font-weight:400}
+.mrow:active,.mdoor:active{background:var(--m-tint)}
+.mrow>.mic,.mdoor>.mic{color:var(--m-mut);width:20px;height:20px}
+.mi{color:var(--m-pri)}.mi.gold{color:var(--m-gold)}
+.mt{flex:1;display:block}.mt b,.mt span{display:block}
+.mt b{font-size:1.0625rem;line-height:1.5}.mt span{font-size:1rem;line-height:1.5;color:var(--m-mut);font-weight:400}
+.mgrp{font-size:1.125rem;line-height:1.5;font-weight:600;margin:32px 0 0}.mgrp+.mlist{margin-top:8px}
+.mnow{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.mnow h2{font-size:1.5rem;line-height:1.4;font-weight:600;margin:0}.mnow p{margin:0;color:var(--m-mut)}.mnow>span{color:var(--m-mut)}
+.mbar{height:6px;border-radius:3px;background:var(--m-line);overflow:hidden;margin:12px 0 20px}.mbar i{display:block;height:100%;background:var(--m-pri)}
+.mfind{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-bottom:16px;padding:12px 16px;border-radius:12px;border:1px solid light-dark(#87959a,#6d7b7f);background:var(--m-bg);color:var(--m-mut);font-size:1rem;font-weight:400;text-align:start}
+/* home */
+.mdoor{display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;width:100%;margin-bottom:16px;padding:20px;border-radius:12px;border:1px solid var(--m-line);background:var(--m-bg);color:var(--m-ink);text-align:start;font-weight:400}
+.mart{display:block;fill:none;stroke:var(--m-pri);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mart .f{fill:var(--m-pri)}.mart text{fill:var(--m-pri);stroke:none;font:600 22px "IBM Plex Sans Arabic",sans-serif;text-anchor:middle}
+.mdoor .mart{grid-column:1/-1;width:min(240px,100%);height:auto;margin:8px auto}
+.mdoor .mt b{font-size:1.5rem;line-height:1.4}
+.minst{display:flex;align-items:center;border-top:1px solid var(--m-line)}
+.minst button{display:flex;align-items:center;gap:12px;min-height:56px;min-width:48px;padding:0;background:none;color:var(--m-ink);font-size:1rem;font-weight:400}
+.minst button:first-child{flex:1;text-align:start}.minst button:last-child{justify-content:center;color:var(--m-mut)}
+/* start */
+#mStart:not(.hide){position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--m-bg);color:var(--m-ink);padding:24px 24px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}
+#mStart>div{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-bottom:16px}
+#mStart .mart{width:min(240px,70%);height:auto;margin:0 auto 32px}
+#mStart h1{font-size:1.75rem;line-height:1.4;font-weight:600;margin:0 0 8px}#mStart p{font-size:1.125rem;line-height:1.7;color:var(--m-mut);margin:0}
+#mStart .mmain{flex:none}
+}
+/* messages open above the bar, not over the title */
+@media(max-width:899px){.toast{top:auto;bottom:calc(var(--m-bar) + 12px);width:max-content;max-width:calc(100vw - 32px);border-radius:8px;padding:12px 16px;font-weight:400;text-align:center}}

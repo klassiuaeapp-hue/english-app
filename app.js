@@ -936,10 +936,10 @@ Return ONLY JSON: {"items":[{"lv":"A2|B1|B2|C1","tp":"daily|work|teach|interview
   if(it.length){S.trAI=(S.trAI||[]).concat(it).slice(-80);save();trQ=it.slice(1);trCur=it[0];trRevNow=false;trRender();toast(`جهّزتلك ${it.length} جمل جديدة عن موضوع اليوم`)}else toast("ما قدرتش أجهّز جمل، جرّب تاني")
  }catch(e){toast(trErr(e,"ما قدرتش أجهّز جمل، جرّب تاني"))}$("trAI").disabled=false;$("trAI").textContent="✨ جمل جديدة بموضوع اليوم"};
 /* routing */
-const VIEWS=["play","game","call","read","bank","levels","dict","today","speak","listen","talk","cards","test","progress","hw","tr","sounds","tenses","stories","kids"];
+const VIEWS=["play","game","call","read","bank","levels","dict","today","speak","listen","talk","cards","test","progress","hw","tr","sounds","tenses","stories","kids","plan","skills","words","settings"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"play";if(v==="game"&&!G){location.hash="play";return}if(v!=="game"&&G){clearInterval(G.tm);G=null}if(v!=="call"&&v!=="read"){try{speechSynthesis.cancel()}catch(e){}}
  VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
- if(!goingBack&&HIST[HIST.length-1]!==v)HIST.push(v);goingBack=false;$("backBtn").classList.toggle("hide",v==="play");if(v==="play"){hud();$("hLv").textContent=(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0]}if(v==="levels")drawLadder();if(v==="bank")renderBank();if(v==="hw"){drawQR();hwList()}if(v==="tr"){if(!trCur)trNext();trStats()}if(v==="today")renderToday();if(v==="dict"){drawDH();setTimeout(()=>$("dq").focus(),50)}if(v==="cards")syncMine();if(v==="progress"){renderProgress();progCharts()}document.querySelector("header").classList.toggle("hide",v==="game");if(v==="cards")nextCard();if(window.LX)LX.view(v)}
+ if(!goingBack&&HIST[HIST.length-1]!==v)HIST.push(v);goingBack=false;$("backBtn").classList.toggle("hide",v==="play");if(v==="play"){hud();$("hLv").textContent=(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0]}if(v==="levels")drawLadder();if(v==="bank")renderBank();if(v==="hw"){drawQR();hwList()}if(v==="tr"){if(!trCur)trNext();trStats()}if(v==="today")renderToday();if(v==="dict"){drawDH();setTimeout(()=>$("dq").focus(),50)}if(v==="cards")syncMine();if(v==="progress"||v==="settings")renderProgress();if(v==="progress")progCharts();document.querySelector("header").classList.toggle("hide",v==="game");if(v==="cards")nextCard();if(window.LX)LX.view(v);if(window.LY)LY.view(v)}
 /* ===== handwriting upload + QR ===== */
 const HW_URL="https://klassiuaeapp-hue.github.io/english-app/#hw";
 function drawQR(){const box=$("hwQr");if(!box||box.dataset.done)return;try{const q=qrcode(0,"M");q.addData(HW_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:false});box.dataset.done=1}catch(e){box.textContent=""}
@@ -988,7 +988,11 @@ if(dict){$("mic").classList.remove("hide");$("dMic").classList.remove("hide");$(
 apiShow();
 renderToday();hud();route();
 /* ===== bridge for learn/learn.js (sounds, tenses, stories, kids) ===== */
-window.EA={get S(){return S},save,addXP,tone,esc,shuf,pick,aiErr,sample:()=>sample,dict:()=>dict,
+window.EA={get S(){return S},
+ /* read-only facts for the phone layout (layout.js) */
+ ui:{today,curDay,planDay,plen,streak,back:backGo,current:()=>HIST[HIST.length-1]||"play",level:()=>(LV[Math.min(curLv(),LV.length-1)]||LV[0])[0],planEnd:()=>fmtL(dayNum(S.start)+plen()-1),
+  due:()=>{const t=dayNum(today());return V.filter(v=>introduced(v)&&(!S.cards[v[1]]||S.cards[v[1]].due<=t)).length}},
+ save,addXP,tone,esc,shuf,pick,aiErr,sample:()=>sample,dict:()=>dict,
  /* listen once; resolves to what was heard (best guess first), or [] for silence */
  hear:()=>new Promise((ok,no)=>{let end=0;const old=micT,fin=v=>{if(end)return;end=1;clearTimeout(tm);micT=old;dict.stop().catch(()=>{});ok(v)},tm=setTimeout(()=>fin([]),7000);
   micT={partial:()=>{},final:(t,x)=>fin([t,...((x&&x.alts)||[])]),state:s=>{if(s==="idle")fin([])}};dict.start().catch(e=>{end=1;clearTimeout(tm);micT=old;no(e)})}),
@@ -1069,7 +1073,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 let sy=0;addEventListener("scroll",()=>{if(pop&&Math.abs(scrollY-sy)>60)close()},{passive:true});
 let selT=null;document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(()=>{const sel=getSelection(),st=sel?String(sel).trim():"";if(!st){lastSel="";return}if(st===lastSel||!LAT.test(st)||st.split(/\s+/).length>14||!sel.rangeCount)return;const a=sel.anchorNode&&(sel.anchorNode.nodeType===3?sel.anchorNode.parentElement:sel.anchorNode);if(!a||a.closest("input,textarea,.trPop,[contenteditable]"))return;lastSel=st;const r=sel.getRangeAt(0);let ctx=st;try{ctx=sentenceAround(blockOf(r.startContainer),r.startContainer,r.startOffset,st.length)}catch(_){}lookup({w:st.replace(/\s+/g," "),ctx},r.getBoundingClientRect())},650)});
 addEventListener("hashchange",close);
-setTimeout(()=>{try{if(!S.trTip){S.trTip=1;save();toast("جديد: اضغط على أي كلمة إنجليزية لترى معناها بالعربي 👆")}}catch(e){}},1500);
+setTimeout(()=>{try{if(!S.trTip){S.trTip=1;save();toast("اضغط أي كلمة إنجليزية لترى معناها")}}catch(e){}},1500);
 })();
 
 }

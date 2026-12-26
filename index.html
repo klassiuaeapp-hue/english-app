@@ -214,9 +214,12 @@ details summary{cursor:pointer;margin:6px 0}
 .trPop .trX{margin-inline-start:auto;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px;min-height:32px}
 .trHi{background:color-mix(in srgb,var(--acc) 28%,transparent);border-radius:4px}
 </style>
+<link rel="stylesheet" href="layout.css?v=1">
 </head>
 <body>
+<div id="mStart" class="hide"></div>
 <header><div class="wrap">
+<div id="mTop"><button id="mBack" class="hide"></button><h1 id="mTitle"></h1><button id="mGear" class="hide" aria-label="الإعدادات"></button></div>
 <h1>طريقي إلى الإنجليزية</h1>
 <button id="backBtn" class="backBtn hide" aria-label="رجوع">→ رجوع</button>
 <div class="hud" id="hud"></div>
@@ -246,6 +249,9 @@ details summary{cursor:pointer;margin:6px 0}
 <main class="wrap">
 
 <section id="v-play">
+<div id="mHome" class="mhub"></div>
+<div id="mOld">
+<div id="goalBox">
 <div class="hero">
 <div class="ring" id="ring"><div><b id="gNum">0</b><small id="gOf">/100 نقطة</small></div></div>
 <div class="heroTxt">
@@ -253,6 +259,7 @@ details summary{cursor:pointer;margin:6px 0}
 <h2 id="lvlName" style="margin:2px 0 8px"></h2>
 <div class="xpbar"><i id="xpFill"></i></div>
 <p class="mut" id="xpTxt" style="margin:6px 0 0;font-size:14px"></p>
+</div>
 </div>
 </div>
 <button class="tile callTile" data-go="call"><i class="mini">M</i><div><b>📞 كلّم مها الآن</b><br><span>مكالمة صوتية: تتكلم، ترد عليك بصوتها، وتصحح لك كل جملة</span></div></button>
@@ -276,10 +283,16 @@ details summary{cursor:pointer;margin:6px 0}
 <button class="tile" data-go="today"><b>🗓 خطة اليوم <span id="tDay"></span></b><span id="tTitle"></span></button>
 <button class="tile" data-go="bank"><b>📚 بنك الكلمات</b><span>كل الكلمات بالموضوع والمستوى</span></button>
 </div>
-<h3>أوسمتك</h3>
-<div class="badges" id="badges"></div>
+<div id="badgeBox"><h3>أوسمتك</h3>
+<div class="badges" id="badges"></div></div>
 <p class="note">كل نشاط يمنحك نقاطًا. أكمل هدفك اليومي لتحافظ على سلسلة أيامك 🔥 وارتقِ من «مبتدئ واعد» إلى «أسطورة».</p>
+</div>
 </section>
+
+<section id="v-plan"><div id="mPlan" class="mhub"></div></section>
+<section id="v-skills"><div id="mSkills" class="mhub"></div></section>
+<section id="v-words"><div id="mWords" class="mhub"></div></section>
+<section id="v-settings"><div id="mSet"></div></section>
 
 <section id="v-game">
 <div class="gtop"><button class="backG" id="gBack" aria-label="رجوع">→</button><button class="ghost" id="gQuit" aria-label="خروج">✕</button><div class="pbar"><i id="gProg"></i></div><span id="gCombo" class="combo"></span></div>
@@ -534,20 +547,26 @@ details summary{cursor:pointer;margin:6px 0}
 
 <section id="v-progress">
 <h2 id="pTitle">تقدّمي</h2>
+<div id="mDone"></div>
 <div class="stats" id="stats"></div>
 <h3>درجات التحدّث الأخيرة</h3>
 <div id="bars"></div>
 <h3>منحنى تقدّمك</h3>
 <div id="pCharts"></div>
+<div id="setPlan">
 <h3>إعدادات</h3>
 <div class="row">
 <label for="start">تاريخ بداية الخطة</label>
 <input type="date" id="start" style="width:auto;font:16px Manrope;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)">
 <button class="ghost" id="reset">إعادة ضبط التقدّم</button>
 </div>
+</div>
+<div id="setBackup">
 <p class="note" id="sync">التقدّم محفوظ في هذا المتصفح على هذا الجهاز. لو مسحت بيانات المتصفح أو غيّرت الجهاز هيضيع، فاعمل نسخة احتياطية كل كام يوم.</p>
 <div class="row"><button id="bkOut">⬇️ تصدير نسخة احتياطية</button><button class="ghost" id="bkIn">⬆️ استيراد نسخة</button><input type="file" id="bkFile" accept="application/json,.json" class="hide"></div>
 <p class="note" id="bkState"></p>
+</div>
+<div id="setAi">
 <h3>المدرّب الذكي (اختياري)</h3>
 <p class="mut" style="margin-top:0">المكالمة مع مها، التصحيح، القاموس الكامل، والقصص الجديدة محتاجة مفتاح ذكاء اصطناعي. كل الباقي يشتغل من غيره.</p>
 <p class="mut"><b>مجاني:</b> مفتاح Gemini من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (بيبدأ بـ AIza أو AQ.، له حد يومي للاستخدام المجاني). <b>مدفوع:</b> مفتاح Claude من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (بيبدأ بـ sk-ant-). التطبيق بيعرف نوع المفتاح لوحده، والمفتاح بيتبعت بس لـ Google أو Anthropic.</p>
@@ -556,18 +575,21 @@ details summary{cursor:pointer;margin:6px 0}
 <div class="row"><button class="ghost" id="apiTest">🧪 جرّب المفتاح</button></div>
 <p class="note" id="apiTestOut" dir="auto" style="white-space:pre-wrap;word-break:break-word"></p>
 <p class="note" id="apiState"></p>
+</div>
 </section>
 </main>
+<nav id="mBar" aria-label="أقسام التطبيق"></nav>
 
 <script src="qrcode.js?v=2.0.4"></script>
 <script src="learn/data-tenses.js?v=1"></script>
 <script src="learn/data-tags.js?v=1"></script>
 <script src="learn/data-words.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <script src="learn/data-sounds.js?v=1"></script>
 <script src="learn/data-stories.js?v=1"></script>
 <script src="learn/data-timing.js?v=1"></script>
 <script src="learn/data-kids.js?v=1"></script>
 <script src="learn/learn.js?v=2"></script>
+<script src="layout.js?v=1"></script>
 </body>
 </html>
